@@ -121,3 +121,5 @@ dialog h3+p{margin-top:8px}
  .actions .switches button#population{gap:4px}
  h1{font-size:1.42rem}
 }
+
+#detail a[hidden] + #sceneLink{margin:12px 0 0}
