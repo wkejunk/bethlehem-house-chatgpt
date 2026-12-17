@@ -1,0 +1,89 @@
+import {nightSky} from './sky.js'
+import {slices,lamps} from './model.js'
+// Depth-buffer renderer for devices without WebGL 2.
+export function compat(canvas){
+ const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas'),s=scratch.getContext('2d')
+ const t=new Float32Array(9)
+ return function(cam,visible,size,moving,state={}){
+ const fire=lamps.map((p,i)=>[...p,state.power?.[i]||0,...cam.project(p)]).filter((p,i)=>visible.includes('fire'+i))
+ const night=state.night
+ let scale=Math.min(1,(moving?600:1600)/Math.max(canvas.width,canvas.height))
+ let w=scratch.width=Math.max(1,Math.round(canvas.width*scale)),h=scratch.height=Math.max(1,Math.round(canvas.height*scale))
+ let normals=night?new Float32Array(w*h*4):null,mat=cam.matrix,z=new Float32Array(w*h).fill(-100),image=s.createImageData(w,h),data=image.data
+ for(let key of visible){
+ let a=slices[key]
+ for(let i=0;i<a.length;i+=30){
+ for(let l=0;l<3;l++){
+ let j=i+l*10
+ for(let m=0;m<3;m++)t[l*3+m]=mat[m]*a[j]+mat[4+m]*a[j+1]+mat[8+m]*a[j+2]+mat[12+m]
+ }
+ let x0=(t[0]+1)*w*.5,y0=(1-t[1])*h*.5,x1=(t[3]+1)*w*.5,y1=(1-t[4])*h*.5,x2=(t[6]+1)*w*.5,y2=(1-t[7])*h*.5
+ let minx=Math.max(0,Math.ceil(Math.min(x0,x1,x2))),maxx=Math.min(w-1,Math.max(x0,x1,x2)),miny=Math.max(0,Math.ceil(Math.min(y0,y1,y2))),maxy=Math.min(h-1,Math.max(y0,y1,y2))
+ let ax=x1-x0,ay=y1-y0,bx=x2-x0,by=y2-y0,d=ax*by-ay*bx
+ if(Math.abs(d)<1e-6||maxx<minx||maxy<miny)continue
+ let m=a[i+9],ny=a[i+4],lum=Math.max(0,-.42*a[i+3]+.76*ny+.51*a[i+5])
+ let light=m===6?1:(.55+.175*ny+.404*lum)*(m==7?1.18:1)
+ for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
+ let u=((x-x0)*by-(y-y0)*bx)/d,b=((y-y0)*ax-(x-x0)*ay)/d,c=1-u-b
+ if(u<0||b<0||c<0)continue
+ let idx=y*w+x,dep=-(t[2]*c+t[5]*u+t[8]*b)
+ if(dep<=z[idx])continue
+ z[idx]=dep
+ if(night){
+ normals[4*idx]=a[i+3];normals[4*idx+1]=ny;normals[4*idx+2]=a[i+5];normals[4*idx+3]=m
+ }
+ let f=255*((night?1:light)+(moving?0:(Math.random()-.5)*(m===6?.01:.052)))
+ data[idx*4]=a[i+6]*f;data[idx*4+1]=a[i+7]*f;data[idx*4+2]=a[i+8]*f;data[idx*4+3]=255
+ }
+ }
+ }
+ if(night){
+ const lightColor=[1.69,.94,.365]
+ const glowColor=[1,.56,.168],sky=[.16,.218,.346],groundTint=[.085,.121,.193]
+ for(let l of fire){
+ let i=Math.round((1-l[5])*h/2)*w+Math.round((l[4]+1)*w/2)
+ l.push(z[i]+l[6]<.004&&Math.abs(l[4])<1&&Math.abs(l[5])<1)
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ let i=y*w+x,k=4*i,m=normals[k+3],u=((2*x/w-1)-mat[12])*(size*w/h)**2*.25,v=(1-2*y/h-mat[13])*size*size*.25,r=(-z[i]-mat[14])*1600
+ let px=u*mat[0]+v*mat[1]+r*mat[2],py=u*mat[4]+v*mat[5]+r*mat[6],pz=u*mat[8]+v*mat[9]+r*mat[10],power=0,halo=0
+ for(let l of fire){
+ let d1=(x/w-.5-l[4]*.5)*size*w/h,d2=(y/h-.5+l[5]*.5)*size
+ if(l[7]&&d1*d1+d2*d2<.64){
+ let d=Math.sqrt(d1*d1+d2*d2);halo+=l[3]*(.55*Math.exp(-7.4*d)+1.6*Math.exp(-32*d))
+ }
+ if((py>2.68)!=(l[1]>2.68)||Math.abs(px)>4.23&&Math.abs(l[0])<3.8||pz<-1.8&&l[1]<2.68)continue
+ if(visible.includes('shell')&&(pz>2.65)!=(l[2]>2.65)&&Math.abs(px)>.65)continue
+ let a=l[0]-px,b=l[1]-py,c=l[2]-pz,dd=a*a+b*b+c*c
+ if(dd>25)continue
+ let diffuse=Math.max(0,(a*normals[k]+b*normals[k+1]+c*normals[k+2])/Math.sqrt(dd+.001))
+ power+=l[3]*(.31+1.03*diffuse)/(.39+dd)*Math.min(1,(25-dd)/14)
+ }
+ for(let j=0;j<3;j++){
+ let val=data[k+j]/255
+ data[k+j]=255*((m===9?1:val*(m==6?groundTint[j]:sky[j]*(.86+normals[k+1]*.23))+1.1*(1-Math.exp(-lightColor[j]*power*val*1.16)))+halo*glowColor[j])
+ }
+ }
+ }
+ if(!moving)for(let i=0;i<z.length;i++){
+ let oc=0
+ for(let j=1;j<19;j*=2){
+ let r=w*j,d=j*size/h/40
+ if(z[i+j]+z[i-j]-z[i]*2>d)oc++
+ if(z[i+r]+z[i-r]-z[i]*2>d)oc++
+ }
+ for(let k=0;k<3;k++)data[i*4+k]*=1-oc*.047
+ }
+ if(night){
+ const skyPixels=nightSky(w,h,state.portrait,state.compact).data
+ for(let i=0;i<data.length;i+=4){
+ if(normals[i+3]!==6&&data[i+3]!==0)continue
+ const amount=skyPixels[i+3]/255
+ for(let j=0;j<3;j++)data[i+j]=skyPixels[i+j]*amount+data[i+j]*(1-amount)
+ data[i+3]=255
+ }
+ }
+ s.putImageData(image,0,0)
+ ctx.drawImage(scratch,0,0,canvas.width,canvas.height)
+ }
+}

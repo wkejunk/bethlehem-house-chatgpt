@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A House in Bethlehem · Luke 2</title>
+<meta name="description" content="Explore a proposed setting for the Nativity in a three-dimensional pillared house. Look inside the upper guest room and the manger between the pillars.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23a14f2b' d='M16 0L19 13L32 16L19 19L16 32L13 19L0 16L13 13Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<main>
+<canvas tabindex="0" aria-label="3D Nativity in a house in Bethlehem. Use the people and animals switch to see the house alone. Drag or use arrow keys to orbit. Use plus and minus to zoom. Press Home to reset."></canvas>
+<header><div class="kicker"><svg viewBox="0 0 28 32" class="star"><path fill="currentColor" stroke="none" d="M14 0L15.8 12 23 6 18 14 28 16 18 18 23 26 15.8 20 14 32 12.2 20 5 26 10 18 0 16 10 14 5 6 12.2 12Z"/></svg> Luke 2<span></span>Judea</div>
+<h1>A House in <i>Bethlehem</i></h1></header>
+<section class="actions"><div class="switches">
+<button id="population" aria-label="People and animals" aria-pressed="true" title="Hide people and animals">People &amp; animals<span></span></button>
+<button id="night" data-i="night" aria-pressed="false" title="Night mode">Night<span></span></button>
+<button data-i="tag" id="labels" aria-pressed="true" title="Hide labels">Labels<span></span></button></div><button id="sources" aria-label="Sources" data-i="book">Sources</button><button id="full" data-i="full" aria-label="Full screen" title="Full screen"></button></section>
+<div id="pins"></div>
+<section class="tools" aria-label="Camera controls">
+<div><button data-i="plus" id="closer" title="Zoom in" aria-label="Zoom in"></button><button data-i="minus" id="farther" title="Zoom out" aria-label="Zoom out"></button></div>
+<button data-i="reset" id="reset" aria-label="Reset view" title="Reset view"></button>
+</section>
+<div id="detail" aria-live="polite" hidden><button id="dismiss" data-i="close" aria-label="Dismiss note"></button><h2></h2><button id="act" hidden></button><p></p><blockquote></blockquote><a target="_blank" rel="noopener"></a><a id="sceneLink" target="_blank" rel="noopener" hidden></a></div>
+<footer>
+<nav aria-label="House views">
+<button data-i="cube" data-view="overview" aria-pressed="true">Cutaway</button>
+<button data-i="floor" data-view="lower">Ground floor</button>
+<button data-i="up" data-view="upper">Upper room</button>
+<button data-i="manger" data-view="manger">Manger</button>
+<button data-i="house" data-view="outside">Exterior</button>
+</nav>
+<div class="hint"><span data-i="orbit">Drag to rotate</span><b>·</b><span data-i="mouse">Scroll to zoom</span><b>·</b><span data-i="pan">Shift + drag to pan</span><b>·</b><span data-i="hand">Click objects to interact</span></div>
+</footer>
+<div id="error" hidden></div><div id="toast" role="status" hidden></div>
+<dialog aria-labelledby="about"><button data-i="close" id="close" aria-label="Close sources"></button>
+<div class="kicker">Luke 2 <span></span> Reconstruction notes</div>
+<h2 id="about">A house with a manger</h2>
+<p>Why would a feeding trough be within reach of a mother giving birth? Michael LeFebvre pictures a home in Bethlehem with relatives sharing the lodging space upstairs and a small animal pen downstairs.</p>
+<h3>One Greek word, two settings</h3>
+<p>Luke uses <i lang="grc">κατάλυμα</i> (<i>kataluma</i>) in both passages. The ESV renders it “inn” in the account of Jesus’ birth and “guest room” when Jesus sends his disciples to prepare for Passover on the night he was betrayed.</p>
+<a href="https://www.esv.org/Luke+2:7/" target="_blank" rel="noopener">Luke 2:7 · ESV</a> &nbsp; · &nbsp; <a href="https://www.esv.org/Luke+22:11/" target="_blank" rel="noopener">Luke 22:11 · ESV</a>
+<p>LeFebvre points out that Luke uses a different Greek word, <i>pandocheion</i>, for a commercial inn elsewhere. He argues that Joseph could have expected hospitality from relatives in his ancestral town. The E-shaped ground floor, the guest room upstairs, and the location of the manger follow that interpretation.</p>
+<a href="https://thebiblicalmind.org/article/jesus-born-relatives-house-not-an-inn/" target="_blank" rel="noopener">Read LeFebvre’s article in The Biblical Mind</a>
+<h3>Inside the video model</h3>
+<p>Start at 2:20 for the shared meal, 2:59 for the hearth, and 3:29 for the pen. At 3:52, notice where the troughs sit between pillars. At 4:24 the full cutaway shows both ladders and the doorway into the rear room.</p>
+<a href="https://vimeo.com/195010092#t=2m20s" target="_blank" rel="noopener">Watch Luke 2 and Jesus’ Birthplace on Vimeo</a>
+<h3>Was there room upstairs?</h3>
+<p>Fourteen figures share the upper room in this model. About 43 m² of floor, less 15 m² for furnishings and access, leaves 28 m². A sleeping space of 1.75 to 2.25 m² per person suggests roughly 12–16 occupants. A family needing privacy for childbirth might have gone downstairs even with fewer guests.</p>
+<p class="fine">Luke gives no floor plan or headcount. The figures, clothes, household animals, cistern, and room dimensions illustrate one possible scene. Use the People &amp; animals switch to examine the building on its own.</p>
+<p class="fine">Scripture excerpts from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. ESV Text Edition 2025. Used by permission. All rights reserved. <a href="https://www.crossway.org/permissions/" target="_blank" rel="noopener">Crossway permissions</a></p>
+</dialog>
+</main>
+<script type="module" src="app.js"></script></body></html>
