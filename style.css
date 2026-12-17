@@ -123,3 +123,5 @@ dialog h3+p{margin-top:8px}
 }
 
 #detail a[hidden] + #sceneLink{margin:12px 0 0}
+#pins .pin[data-focus="wash"]{z-index:0}
+#pins .pin:not([data-focus="wash"]){z-index:1}

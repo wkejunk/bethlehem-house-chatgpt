@@ -66,7 +66,7 @@ const esv={shepherds:'And they went with haste and found Mary and Joseph, and th
 const washPin=(offset=-.052)=>['Foot washing','wash',[-3.38,.51,3.71],-1,offset]
 let labels={
  overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,1.52],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],['Cistern','cistern',[2.23,.528,3.38],1,.036],washPin()],
- lower:[['Shepherds','shepherds',[-.52,1.33,3.56],-1,.099],['Storeroom','store',[-.21,.58,-2.83],-1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.008],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,1.49],1,.005],['Middle room','center',[.02,.14,1.86],-1,.071],['Cistern','cistern',[2.22,.536,3.38],1,.042],washPin()],
+ lower:[['Shepherds','shepherds',[-.52,1.33,3.56],-1,.099],['Storeroom','store',[-.21,.58,-2.83],-1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.008],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,1.49],1,.005],['Middle room','center',[.02,.14,1.86],-1,-.035],['Cistern','cistern',[2.22,.536,3.38],1,.042],washPin(.013)],
  upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,1.6],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
  outside:[['Entrance','entry',[.19,1.22,2.63],-1,-.084],['Cistern','cistern',[2.22,.541,3.39],1,.032],['Roof hatch','roof',[-3.08,5.56,-.15],-1,-.061],washPin(.06)]
 }
