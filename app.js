@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart} from './model.js?v=a461bb0'
-import {compat} from './compat.js?v=a461bb0'
-import {camera,renderer} from './render.js?v=a461bb0'
+import {lamps,slices,shiftPart} from './model.js?v=door1'
+import {compat} from './compat.js?v=door1'
+import {camera,renderer} from './render.js?v=door1'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 night:'<path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>',
@@ -41,7 +41,7 @@ const views={
  store:[.15,1.363,0,1,-2.52,6.65,10.55],
  ladder:[.529,.224,-2.59,2.1,2.01,6.54,7.3],
  loom:[.155,.23,0,3.89,-2.44,4.97,5.3],
- entry:[-.32,.416,0,1.45,2.52,7.5,8.7]
+ entry:[-.252,.286,.055,1.075,2.72,3.97,4.54]
 }
 const info={
  guest:['Upper guest room','The ESV translates κατάλυμα (kataluma) as “inn” at the birth and “guest room” on the night Jesus was betrayed. LeFebvre suggests the family ate and slept upstairs. In this reconstruction, 14 people share that space.','Luke 22:11','guest'],
@@ -56,7 +56,7 @@ const info={
  store:['Storeroom','Look down from above and trace the shape of an E. The three long bays run toward this fourth room, which stretches across their ends. The jars seen through the middle doorway in the video suggest how the family might have kept supplies within reach.','Luke 2:7','space',null,'4:24'],
  ladder:['Ladder','At the left of the cutaway, the lower ladder comes up through a small opening. A second ladder continues toward the roof. LeFebvre uses the first climb to explain how the family’s lodging space could be separate from the activity downstairs.',null,null,null,'4:24'],
  loom:['The loom','Notice the colored cloth on the rear wall and the weights pulling the loose threads taut. In the video the loom stands just behind the eating mat. It gives a sense of how the family shared one room for meals, work, and sleep.',null,null,null,'4:24'],
- entry:['Entrance','LeFebvre suggests Joseph sought hospitality from relatives in his ancestral town. The opening in the courtyard wall leads directly into the middle bay. From here a visitor could see the downstairs family without climbing the ladder into the crowded lodging area.','Luke 2:7','space',null,'4:24'],
+ entry:['Front door','LeFebvre suggests that Joseph sought hospitality from relatives in Bethlehem. Swing the wooden door out into the courtyard to see how the entrance leads straight into the middle room. The planks and pivot are details of this reconstruction.','Luke 2:7','space','door','4:24'],
  cistern:['Courtyard cistern','The video’s cutaway shows a low wall around an open forecourt. This model adds a covered cistern there to illustrate water storage. Lift its lid to see the water below. Its presence and position are conjectural.',null,null,'lid','4:24'],
  oil:['Oil lamp','The meal and loom share one room in the video. A small clay lamp by the dishes shows how a single wick could illuminate the meal while the sleeping mats stayed dim. Try the night setting and switch off this lamp to see the difference.',null,null,'lamp2','2:20'],
  wash:['Water for washing feet','In this reconstruction, the large clay pot to the left of the entrance holds water for washing guests’ feet. A host could offer a traveler water here to rinse off the road dust before stepping inside.'],
@@ -66,12 +66,12 @@ const esv={shepherds:'And they went with haste and found Mary and Joseph, and th
 const washPin=(offset=-.052)=>['Foot washing','wash',[-3.38,.51,3.71],-1,offset]
 let labels={
  overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,1.52],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],['Cistern','cistern',[2.23,.528,3.38],1,.036],washPin()],
- lower:[['Shepherds','shepherds',[-.52,1.33,3.56],-1,.099],['Storeroom','store',[-.21,.58,-2.83],-1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.008],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,1.49],1,.005],['Middle room','center',[.02,.14,1.86],-1,-.035],['Cistern','cistern',[2.22,.536,3.38],1,.042],washPin(.013)],
+ lower:[['Shepherds','shepherds',[-1.11,1.33,3.62],-1,.099],['Storeroom','store',[-.21,.58,-2.83],-1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.008],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,1.49],1,.005],['Middle room','center',[.02,.14,1.86],-1,-.035],['Cistern','cistern',[2.22,.536,3.38],1,.042],washPin(.013)],
  upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,1.6],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
- outside:[['Entrance','entry',[.19,1.22,2.63],-1,-.084],['Cistern','cistern',[2.22,.541,3.39],1,.032],['Roof hatch','roof',[-3.08,5.56,-.15],-1,-.061],washPin(.06)]
+ outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Cistern','cistern',[2.22,.541,3.39],1,.032],['Roof hatch','roof',[-3.08,5.56,-.15],-1,-.061],washPin(.06)]
 }
-const actions={hatch:['Open roof hatch','Close roof hatch'],lid:['Uncover cistern','Replace stone cover'],gate:['Open pen gate','Close pen gate'],dome:['Reveal bread','Cover bread']}
-const objects={wash:'wash',hatch:'hatch',hatchFrame:'hatch',cistern:'lid',lid:'lid',gate:'gate',dome:'dome',bread:'dome'}
+const actions={door:['Open front door','Close front door'],hatch:['Open roof hatch','Close roof hatch'],lid:['Uncover cistern','Replace stone cover'],gate:['Open pen gate','Close pen gate'],dome:['Reveal bread','Cover bread']}
+const objects={door:'door',wash:'wash',hatch:'hatch',hatchFrame:'hatch',cistern:'lid',lid:'lid',gate:'gate',dome:'dome',bread:'dome'}
 const poses=Object.fromEntries(Object.keys(actions).map(key=>[key,0]))
 const opened=Object.fromEntries(Object.keys(actions).map(key=>[key,false]))
 const switches=[true,true,true,true,true]
@@ -138,7 +138,7 @@ function operate(key){
  updateAction();draw();return
  }
  const target=opened[key]=!opened[key],first=poses[key],begin=performance.now()
- let messages={hatch:['Roof hatch closed','Roof hatch open'],lid:['Cistern covered','Cistern open · stored water'],gate:['Pen gate closed','Pen gate open'],dome:['Bread covered','Flatbread uncovered']}
+ let messages={door:['Front door closed','Front door open'],hatch:['Roof hatch closed','Roof hatch open'],lid:['Cistern covered','Cistern open · stored water'],gate:['Pen gate closed','Pen gate open'],dome:['Bread covered','Flatbread uncovered']}
  toast(messages[key][Number(target)]);updateAction()
  function step(now){
  if(opened[key]!==target)return
@@ -234,7 +234,7 @@ function draw(moving=false){
  let pieces=['ground','setting','olive','base','wash','gate','cistern','lid','lamp0','lamp1','lamp4']
  if(['overview','outside','upper'].includes(section))pieces.push('joists','upper','bread','dome','lamp2','lamp3')
  if(['overview','outside'].includes(section))pieces.push('rafters')
- if(section=='outside')pieces.push('shell','hatchFrame','hatch')
+ if(section=='outside')pieces.push('shell','door','hatchFrame','hatch')
  if(mode!=='manger')pieces.push('rightWall')
  if(populated){
  pieces.push('family','flock','shepherds')
@@ -356,6 +356,8 @@ window.addEventListener('resize',resize)
 function followSceneLink(){
  if(window.location?.hash==='#night')lights(true)
  else if(window.location?.hash==='#day')lights(false)
+ else if(window.location?.hash==='#door')change('entry')
+ else if(window.location?.hash==='#manger')change('manger')
  else if(window.location?.hash==='#roof'){lights(false);change('roof')}
 }
 window.addEventListener('hashchange',followSceneLink)

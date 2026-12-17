@@ -252,6 +252,41 @@ for(let z=-1.426;z<=2.22;z+=.466)rod([z<-.12&&z>-1.12?-2.48:-4.312,5.225,z],[4.3
 for(let [x,z,w,d] of [[.87,.478,6.72,4.64],[-3.36,-1.47,1.75,.74],[-3.36,1.335,1.75,2.92],[-3.95,-.607,.57,.985]]){
  box(x,5.401,z,w,.149,d,plaster,1)
 }
+// Right-hand pivot on the courtyard side of the entrance.
+const doorX=.548,doorZ=2.716
+for(let side of [-1,1]){
+ box(.606*side,.958,2.58,.091,1.89,.268,'815333',2)
+ box(.605*side,1.854,2.644,.115,.094,.155,'69422a',2)
+}
+box(0,.016,2.54,1.28,.05,.403,'bb936d')
+for(let y of [.317,1.565]){
+ box(.598,y,doorZ,.102,.14,.04,'55331f',2)
+ rod([doorX,y-.093,doorZ],[doorX,y+.093,doorZ],.026,'382b21',3)
+}
+group('door')
+// Planks, pegged rails on each face and a ring pull.
+for(let i=0;i<7;i++){
+ const x=(i-3)*.155
+ box(x,.978,2.646,.152,1.845,.074,['98613c','ad7144','975d37','a97042','90542e','a36840','985937'][i],2)
+}
+for(let side of [-1,1]){
+ const z=2.646+side*.057
+ for(let y of [.317,1.565]){
+  box(0,y,z,1.064,.127,.046,'704326',2)
+  for(let x of [-.466,-.156,.156,.466]){
+   rod([x,y,z+side*.021],[x,y,z+side*.034],.017,'492d1b',2,.013,8)
+  }
+ }
+ const x=-.371
+ box(x,1.019,z,.109,.158,.043,'603b23',2)
+ rod([x,1.046,z],[x,1.046,z+.065*side],.026,'473123',3)
+ const loop=a=>[x+.07*sin(a),.987+.074*cos(a),z+side*(.07-.018*cos(a))]
+ for(let i=0;i<16;i++)rod(loop(i*tau/16),loop((i+1)*tau/16),.011,'80562c',3,.011,7)
+}
+for(let y of [.317,1.565]){
+ box(.454,y,doorZ+.017,.199,.049,.018,'493124',3)
+ rod([doorX,y-.047,doorZ],[doorX,y+.047,doorZ],.037,'65482a',3)
+}
 group('hatchFrame')
 for(let z of [-1.12,-.136])box(-3.08,5.52,z,1.31,.095,.11,'936a46',2)
 for(let x of [-3.68,-2.49])box(x,5.52,-.635,.11,.095,1.034,'936a46',2)
@@ -371,7 +406,7 @@ lamp(-2.57,0,1.116,.524)
 lamp(.704,U,.873,.04)
 lamp(-1.854,U,-1.71,.71)
 lamp(-1.463,.54,4.20,0)
-export const movable={hatch:[0,0,0],lid:[-1.065,0,0],dome:[-.46,0,.394],gate:[0,0,0]}
+export const movable={door:[0,0,0],hatch:[0,0,0],lid:[-1.065,0,0],dome:[-.46,0,.394],gate:[0,0,0]}
 // Figurines are built in local coordinates, facing +Z. Angles are in radians.
 function figure(x,y,z,yaw,s,make){
  const first=out.length
@@ -457,7 +492,7 @@ function face(y,z,skin,hair,scarf,male,tilt,child,hero){
 function person(x,y,z,yaw,s,pose,robe,shawl,scarf,male,skinIndex,hero=false){
  figure(x,y,z,yaw,s,()=>{
  let stand=pose==='stand'||pose==='staff',kneel=pose==='mary'||pose==='kneel',child=s<.8,skin=skins[skinIndex],hair=skinIndex===5?'4b392c':'30211c'
- let hips=stand?.91:kneel?.464:.29,belt=hips+.136,shoulder=hips+.501,head=shoulder+.216,lean=pose==='mary'?.172:stand?.011:.086
+ let hips=stand?.91:kneel?.464:.29,belt=hips+.136,shoulder=hips+.501,head=shoulder+.216,lean=pose==='mary'?.123:stand?.011:.086
  let base=stand?.101:.016
  if(stand)for(let j of [-1,1]){
  let a=j*.118,b=j*.065
@@ -467,17 +502,27 @@ function person(x,y,z,yaw,s,pose,robe,shawl,scarf,male,skinIndex,hero=false){
  for(let p of [.031,.092])rod([a-.055,.088,b+p],[a+.055,.088,b+p],.013,'714328',2)
  }
  const hem=stand?.255:.343
- loft([[base,.001,.001],[base,hem,stand?.194:.408,stand?0:.025],[base+.07,hem,stand?.201:.402,stand?0:.023],[stand?.52:.206,stand?.213:.301,stand?.167:.322,stand?0:.067],[hips,.193,.151],[belt,.169,.144,lean*.24],[shoulder-.105,.218,.144,lean*.78],[shoulder-.014,.214,.116,lean],[shoulder+.044,.111,.093,lean],[shoulder+.05,.05,.055,lean]],robe,hero?28:18,.055)
+ const mary=pose==='mary'
+ if(mary){
+ // Carry the curve of the abdomen through the tunic from the raised sash to the lap.
+ loft([[base,.001,.001],[base,hem,.408,.025],[.09,.344,.402,.023],
+       [.204,.307,.325,.067],[.296,.269,.27,.093],[.36,.24,.241,.104],
+       [.411,.234,.253,.121],[.469,.236,.275,.14],[.536,.24,.288,.151],
+       [.586,.239,.286,.152],[.644,.233,.271,.146],[.702,.219,.246,.131],
+       [.752,.204,.21,.111],[.802,.198,.174,.092],[.86,.218,.163,.1],
+       [.951,.214,.117,lean],[1.009,.111,.093,lean],[1.015,.05,.055,lean]],robe,32,.021)
+ }else loft([[base,.001,.001],[base,hem,stand?.194:.408,stand?0:.025],[base+.07,hem,stand?.201:.402,stand?0:.023],[stand?.52:.206,stand?.213:.301,stand?.167:.322,stand?0:.067],[hips,.193,.151],[belt,.169,.144,lean*.24],[shoulder-.105,.218,.144,lean*.78],[shoulder-.014,.214,.116,lean],[shoulder+.044,.111,.093,lean],[shoulder+.05,.05,.055,lean]],robe,hero?28:18,.055)
  if(!stand)for(let j of [-1,1])oval(j*.137,.152,.237,.136,.137,.192,robe,10,4)
  loft([[base+.04,hem+.01,stand?.209:.414,stand?0:.025],[base+.066,hem+.008,stand?.209:.412,stand?0:.025]],tint(robe,.695),18,.047)
- loft([[belt-.03,.184,.159,lean*.2],[belt+.022,.183,.154,lean*.29]],'724732',16,.027)
+ if(mary)loft([[.782,.206,.194,.102],[.799,.205,.182,.097],[.814,.208,.178,.095]],'754632',32,.022)
+ else loft([[belt-.03,.184,.159,lean*.2],[belt+.022,.183,.154,lean*.29]],'724732',16,.027)
  rod([0,shoulder,lean],[0,head,lean+.018],.078,skin,3,.069)
  // Mantle, edged shoulder band and folds down the back.
  loft([[base+.048,hem*.96,.078,stand?-.148:-.302],[hips,.223,.074,-.12],[shoulder,.239,.092,lean-.056],[shoulder+.058,.085,.087,lean]],shawl,18,.071)
  for(let j of [-1,1]){
  let P=[.203*j,shoulder-.044,lean],E=[.266*j,shoulder-.288,lean+.119],H=[.146*j,belt+.032,lean+.244]
  if(stand){E=[j*.242,shoulder-.30,.036];H=[j*.138,belt-.002,.186]}
- if(pose==='mary'){E=[.249*j,shoulder-.236,.345];H=[j*.169,.747,.591]}
+ if(mary){E=[.258*j,.777,.344];H=[j*.169,.747,.591]}
  if(pose==='kneel'){E=[.249*j,shoulder-.248,.175];H=[j*.116,.472,.353]}
  if(pose==='staff'&&j===-1){E=[-.315,shoulder-.235,.126];H=[-.351,shoulder-.091,.368]}
  let cuff=add(mul(E,.61),mul(H,.39))
@@ -489,7 +534,14 @@ function person(x,y,z,yaw,s,pose,robe,shawl,scarf,male,skinIndex,hero=false){
  oval(...H,.043,.04,.064,skin,8)
  oval(H[0]-.036*j,H[1]+.011,H[2]+.008,.015,.019,.034,skin,6)
  let b=shoulder
- loft([[hips-.129,.051,.029,.143,j*.167],[belt,.058,.027,lean*.25+.16,j*.121],[b-.187,.059,.033,lean*.75+.135,j*.121],[b-.032,.076,.048,lean+.074,j*.162],[b+.036,.091,.075,lean,j*.144],[b+.049,.037,.029,lean,j*.117]],shawl,9,.05)
+ if(mary){
+  // The blue mantle falls to either side of her lap.
+  loft([[.206,.043,.027,.236,j*.269],[.356,.047,.029,.201,j*.221],
+        [.535,.048,.033,.241,j*.23],[.656,.048,.034,.235,j*.216],
+        [.756,.048,.037,.217,j*.175],[.876,.059,.04,.213,j*.148],
+        [.94,.076,.048,lean+.074,j*.162],[b+.036,.091,.075,lean,j*.144],
+        [b+.049,.037,.029,lean,j*.117]],shawl,12,.045)
+ }else loft([[hips-.129,.051,.029,.143,j*.167],[belt,.058,.027,lean*.25+.16,j*.121],[b-.187,.059,.033,lean*.75+.135,j*.121],[b-.032,.076,.048,lean+.074,j*.162],[b+.036,.091,.075,lean,j*.144],[b+.049,.037,.029,lean,j*.117]],shawl,9,.05)
  }
  if(pose==='staff'){
  let p=[-.352,0,.37],q=[-.352,1.697,.37]
@@ -523,7 +575,7 @@ figure(1.316,.704,1.47,0,1,()=>{
 })
 group('shepherds')
 person(-.604,.003,2.136,1.964,1.028,'kneel','a88557','654432',null,true,3,true)
-person(-.575,.018,3.562,2.407,.998,'staff','8e7656','514538','bc9b70',true,5,true)
+person(-1.158,.002,3.62,2.407,.998,'staff','8e7656','514538','bc9b70',true,5,true)
 group('flock')
 function livestock(x,z,angle,s,goat,wool,mask){
  figure(x,.015,z,angle,s,()=>{
@@ -591,7 +643,11 @@ const original=Object.fromEntries(Object.keys(movable).map(k=>[k,slices[k].slice
 export function shiftPart(key,t){
  const a=original[key],b=slices[key],angle=Math.max(0,Math.min(1,(t-.144)/.712))*1.477
  for(let i=0;i<a.length;i+=10){
- if(key==='hatch'){
+ if(key==='door'){
+ const c=cos(t*2.09),s=sin(t*2.09),x=a[i]-doorX,z=a[i+2]-doorZ
+ b[i]=doorX+x*c+z*s;b[i+2]=doorZ-x*s+z*c
+ b[i+3]=a[i+3]*c+a[i+5]*s;b[i+5]=-a[i+3]*s+a[i+5]*c
+ }else if(key==='hatch'){
  const c=cos(t*1.91),s=sin(t*1.91),y=a[i+1]-hingeY,z=a[i+2]-hingeZ
  b[i+1]=hingeY+c*y+s*z;b[i+2]=hingeZ-s*y+c*z
  b[i+4]=c*a[i+4]+s*a[i+5];b[i+5]=c*a[i+5]-s*a[i+4]
