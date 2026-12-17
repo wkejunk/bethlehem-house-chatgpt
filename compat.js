@@ -1,5 +1,5 @@
 import {nightSky} from './sky.js'
-import {slices,lamps} from './model.js'
+import {slices,lamps} from './model.js?v=a461bb0'
 // Depth-buffer renderer for devices without WebGL 2.
 export function compat(canvas){
  const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas'),s=scratch.getContext('2d')

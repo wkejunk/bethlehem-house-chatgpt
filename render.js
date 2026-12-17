@@ -1,5 +1,5 @@
 import {nightSky} from './sky.js'
-import {slices,lamps,movable,dot,cross,unit,mul,sub} from './model.js'
+import {slices,lamps,movable,dot,cross,unit,mul,sub} from './model.js?v=a461bb0'
 export function camera([az,el,x,y,z,size],aspect,depth=40,dy=0){
  let a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  let right=[b,0,-a],up=[-a*c,d,-b*c],front=[a*d,c,b*d],focus=[x,y,z]

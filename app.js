@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart} from './model.js'
-import {compat} from './compat.js'
-import {camera,renderer} from './render.js'
+import {lamps,slices,shiftPart} from './model.js?v=a461bb0'
+import {compat} from './compat.js?v=a461bb0'
+import {camera,renderer} from './render.js?v=a461bb0'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 night:'<path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>',
