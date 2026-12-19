@@ -176,10 +176,8 @@ for(let [x,z,w] of [[-.11,-.105,.12],[-.02,-.078,.075],[.077,.127,.104]]){
 }
 group('base')
 basket(-2.53,0,1.8,.323);basket(-.72,0,-.52,.255)
-block(-2.3,0,.34,1.11,.18,.85,'997555',.058)
-rod([-2.3,.17,.33],[-2.3,.3,.33],.364,'7b6451',0,.365,18)
-pot(-2.3,.29,.34,.25,3,'9b4c2c')
 for(let i=0;i<3;i++)block(-3.58,.06+i*.152,.85,.35,.148,1.4,wood(),.036,2)
+group('mat')
 rug(.262,0,1.416,1.31,1.98,'be8d54','885433')
 group('joists')
 for(let s of [-1,1])rod([s*1.32,2.488,2.825],[s*1.32,2.488,-3.73],.139,wood(),2,.136,13)
@@ -407,7 +405,7 @@ lamp(-2.57,0,1.116,.524)
 lamp(.704,U,.873,.04)
 lamp(-1.854,U,-1.71,.71)
 lamp(-1.463,.54,4.20,0)
-export const movable={door:[0,0,0],hatch:[0,0,0],lid:[1.09,0,0],dome:[-.46,0,.394],gate:[0,0,0]}
+export const movable={door:[0,0,0],hatch:[0,0,0],lid:[1.09,0,0],ovenLid:[-.798,.435,.285],potLid:[.647,.52,-.268],dome:[-.46,0,.394],gate:[0,0,0]}
 // Figurines are built in local coordinates, facing +Z. Angles are in radians.
 function figure(x,y,z,yaw,s,make){
  const first=out.length
@@ -548,7 +546,8 @@ function person(x,y,z,yaw,s,pose,robe,shawl,scarf,male,skinIndex,hero=false,staf
  else loft([[belt-.03,.184,.159,lean*.2],[belt+.022,.183,.154,lean*.29]],'724732',16,.027)
  rod([0,shoulder,lean],[0,head,lean+.018],.078,skin,3,.069)
  // Mantle, edged shoulder band and folds down the back.
- loft([[base+.048,hem*.96,.078,stand?-.148:-.302],[hips,.223,.074,-.12],[shoulder,.239,.092,lean-.056],[shoulder+.058,.085,.087,lean]],shawl,18,.071)
+ if(mary)loft([[.053,.34,.105,-.305],[.224,.292,.114,-.191],[.482,.258,.128,-.106],[.736,.234,.128,-.054],[shoulder,.246,.116,.039],[shoulder+.058,.085,.087,lean]],shawl,28,.039)
+ else loft([[base+.048,hem*.96,.078,stand?-.148:-.302],[hips,.223,.074,-.12],[shoulder,.239,.092,lean-.056],[shoulder+.058,.085,.087,lean]],shawl,18,.071)
  for(let j of [-1,1]){
  let P=[.203*j,shoulder-.044,lean],E=[.266*j,shoulder-.288,lean+.119],H=[.146*j,belt+.032,lean+.244]
  if(stand){E=[j*.242,shoulder-.30,.036];H=[j*.138,belt-.002,.186]}
@@ -588,7 +587,7 @@ function person(x,y,z,yaw,s,pose,robe,shawl,scarf,male,skinIndex,hero=false,staf
 }
 group('family')
 // Joseph, Mary and the child along the western edge of the trough.
-person(-.205,.035,.47,.767,1.025,'stand','c99151','754531','dcc6a0',true,2,true)
+person(-.205,.035,.47,.767,1.025,'kneel','c99151','754531','dcc6a0',true,2,true)
 person(.438,.042,1.212,1.227,.952,'mary','a94d3e','315670','e9ce9d',false,1,true)
 figure(1.316,.704,1.47,0,1,()=>{
  // Swaddling cloths, with the baby's face turned slightly toward the room.
@@ -675,6 +674,109 @@ for(let [x,z,a,s,pose,...clothes] of visitors){
  person(x,U+(onMat?.127:.012),z,a,s,pose,...clothes)
 }
 
+// The workroom oven remains in place when the central bay is cleared for bedding.
+const ovenCenter=[-2.285,0,.302],potCenter=[-.432,0,.46]
+function vessel(rows,col,mat=3){
+ loft(rows.map(([y,r])=>[y,r,r]),col,32,0,mat)
+}
+function coals(r,y){
+ rod([0,y-.03,0],[0,y,0],r,'442a22',0,r,26)
+ for(let i=0;i<25;i++){
+  const a=i*2.4,d=r*Math.sqrt((i+.5)/26)
+  oval(d*cos(a),y+.009,d*sin(a),.047,.025,.04,i%3?'763926':'362625',7)
+  if(i%3)oval(d*cos(a)+.005,y+.029,d*sin(a),.024,.007,.017,i%2?'ff9634':'e95016',6,10)
+ }
+}
+function clayCover(r,y){
+ vessel([[y,.001],[y,r],[y+.036,r],[y+.065,r*.72],[y+.076,.001]],'b85934')
+ vessel([[y+.021,r+.003],[y+.029,r+.003]],'f7aa63')
+ rod([0,y+.07,0],[0,y+.114,0],.042,'90412a',3,.033,14)
+ oval(0,y+.12,0,.069,.026,.069,'c16c42',14)
+}
+group('oven')
+figure(...ovenCenter,0,1,()=>{
+ vessel([[0,.464],[.144,.457],[.26,.413],[.362,.341],[.41,.286],[.433,.286],[.435,.246]],'bd6542')
+ vessel([[.435,.246],[.384,.235],[.326,.296],[.185,.335],[.09,.348]],'763a2a')
+ for(let y of [.028,.055,.372,.401]){
+  let r=y<.06?.468:y<.39?.337:.301
+  vessel([[y,r],[y+.009,r-.003]],'e99b68')
+ }
+ coals(.313,.19)
+ for(let j=0;j<17;j++){
+  let a=j*tau/17
+  oval(.235*cos(a),.216,.235*sin(a),.046,.035,.05,j%2?'67433a':'9c6748',7)
+ }
+ oval(.007,.258,.007,.204,.027,.183,'e7a553',20)
+ for(let j=0;j<32;j++){
+  let a=j*2.4,d=Math.sqrt(j/32)
+  oval(d*cos(a)*.182,.259+.026*Math.sqrt(1-.74*d*d),d*sin(a)*.156,.009+j%4*.004,.004,.009,j%3?'a65327':'ffe0a0',6)
+ }
+})
+group('ovenLid')
+figure(...ovenCenter,0,1,()=>clayCover(.303,.435))
+group('hearth')
+figure(...potCenter,0,1,()=>{
+ coals(.296,.048)
+ for(let j=0;j<11;j++){
+  let a=j*tau/11
+  oval(.336*cos(a),.07,.336*sin(a),.099,.085+.014*cos(j*2),.099,j%2?'98745b':'b39373',8,0)
+ }
+ for(let j=0;j<3;j++){
+  let a=j*tau/3
+  oval(.163*cos(a),.124,.163*sin(a),.081,.093,.071,'604537',8,0)
+ }
+ vessel([[.159,.001],[.163,.13],[.236,.217],[.352,.249],[.438,.221],[.48,.19],[.509,.209],[.52,.205],[.52,.177],[.46,.169],[.352,.22],[.212,.122],[.21,.001]],'934125')
+ for(let j of [-1,1]){
+  let prev=[j*.18,.452,0]
+  for(let k=1;k<=10;k++){
+   let a=k*pi/10,p=[j*(.228+.081*sin(a)),.397+.062*cos(a),0]
+   rod(prev,p,.023,'ae5733',3,.024,8);prev=p
+  }
+ }
+ for(let y of [.282,.322,.483])vessel([[y,y>.45?.204:.25],[y+.009,y>.45?.205:.251]],'d88953')
+ rod([0,.406,0],[0,.425,0],.203,'914123',11,.197,24)
+ for(let i=0;i<35;i++){
+  let a=2.4*i,d=.163*Math.sqrt(i/35)
+  oval(d*cos(a),.424,d*sin(a),.019,.012,.015,['c48739','cd6732','e2b361','6e6b36'][i%4],6)
+ }
+})
+group('potLid')
+figure(...potCenter,0,1,()=>clayCover(.223,.52))
+group('mill')
+// A concave saddle quern with a handstone and scattered grain.
+figure(.48,0,1.19,-.34,1,()=>{
+ // Join continuous cross sections to form a single worn stone.
+ let prev
+ for(let j=-12;j<=12;j++){
+  let z=j*.032,r=.219-.32*z*z-.021*Math.max(0,Math.abs(j)-10)
+  let h=.128+.59*z*z
+  let cur=[[-r+.026,0],[-r,.024],[-r,h-.015],[-r+.018,h+.009],[0,h],[r-.018,h+.009],[r,h-.015],[r,.024],[r-.026,0]].map(([x,y])=>[x,y,z])
+  if(prev)for(let i=0;i<cur.length;i++){
+   let k=(i+1)%cur.length
+   quad(prev[i],cur[i],cur[k],prev[k],'b8a48c',0)
+  }
+  if(Math.abs(j)===12)for(let i=1;i<cur.length-1;i++)tri(cur[0],cur[i],cur[i+1],'a5937d',0,[0,0,Math.sign(j)])
+  prev=cur
+ }
+ oval(.01,.204,-.096,.228,.068,.074,'79685b',12,0)
+ for(let j=0;j<43;j++){
+  let a=j*2.4,r=.138*Math.sqrt(j/43),z=.131+r*sin(a)
+  oval(.01+r*cos(a),.137+.59*z*z,z,.009,.005,.015,j%2?'d0a15c':'f3d299',6)
+ }
+})
+figure(-.43,0,1.68,.42,1,()=>{
+ for(let j=0;j<3;j++){
+  let a=j*tau/3
+  rod([.173*sin(a),0,.173*cos(a)],[.121*sin(a),.168,.121*cos(a)],.046,'96816a',0,.061,9)
+ }
+ vessel([[.115,.001],[.12,.142],[.191,.197],[.33,.219],[.335,.179],[.206,.126],[.188,.001]],'bca285',0)
+ rod([0,.19,0],[.205,.536,.092],.046,'79634e',0,.035,10)
+})
+group('baker')
+person(-1.982,.002,1.225,-2.74,.913,'stand','98603d','65766c','eed4a5',false,3)
+group('attendant')
+person(-.751,.005,1.123,1.502,.936,'kneel','57706b','a67849','ede0c5',false,1)
+
 for(let [k,v] of Object.entries(slices))slices[k]=new Float32Array(v)
 const original=Object.fromEntries(Object.keys(movable).map(k=>[k,slices[k].slice()]))
 export function shiftPart(key,t){
@@ -693,6 +795,11 @@ export function shiftPart(key,t){
  let x=a[i]-3.693,z=a[i+2]-2.376
  b[i]=3.693+x*cos(angle)-z*sin(angle);b[i+2]=2.376+x*sin(angle)+z*cos(angle)
  b[i+3]=a[i+3]*cos(angle)-a[i+5]*sin(angle);b[i+5]=a[i+3]*sin(angle)+a[i+5]*cos(angle)
+ }else if(key==='ovenLid'||key==='potLid'){
+ const [dx,height,dz]=movable[key],travel=Math.min(1,t/.68),drop=Math.max(0,(t-.68)/.32)
+ const slide=travel*travel*(3-2*travel)
+ b[i]=a[i]+dx*slide;b[i+2]=a[i+2]+dz*slide
+ b[i+1]=a[i+1]+.219*sin(t*pi)-height*drop*drop*(3-2*drop)
  }else if(key==='lid'){
  // Move clear of the rim before lowering the slab beside it.
  const slide=Math.min(1,t/.70),drop=Math.max(0,(t-.7)/.3)

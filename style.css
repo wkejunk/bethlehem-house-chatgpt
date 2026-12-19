@@ -125,3 +125,45 @@ dialog h3+p{margin-top:8px}
 #detail a[hidden] + #sceneLink{margin:12px 0 0}
 #pins .pin[data-focus="wash"]{z-index:0}
 #pins .pin:not([data-focus="wash"]){z-index:1}
+
+/* The room tour and the optional cutaway guide. */
+.tools #explore{width:auto;min-width:46px;padding:0 16px;background:var(--accent);color:#fffaf2;border-radius:26px}
+.tools{justify-items:end}
+.night #explore,.night #doneRooms{background:#f5bf7e;color:#241609}
+#rooms{width:min(440px,94vw);padding:28px;overscroll-behavior:contain}
+#closeRooms{position:absolute;right:12px;top:12px;width:36px;height:36px}
+#rooms h2{margin:12px 0 20px;font-size:1.85rem}
+#rooms h3{margin:18px 0 9px;font-size:1.23rem}
+.stops,.groups{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stops button{border:1px solid #ad8a605e;border-radius:9px;font-size:.92rem;min-height:38px;background:#bc8c560f}
+.stops button:hover,.stops button:focus-visible{background:#bb894137}
+.stops button[aria-pressed=true]{background:#994824;color:white}
+#rooms p{font-size:.86rem;line-height:1.4;margin:9px 0}
+.groups label{display:flex;align-items:center;gap:8px;font-size:.92rem;min-height:29px;cursor:pointer}
+.groups input{accent-color:#994824;width:17px;height:17px;margin:0}
+#doneRooms{margin-top:18px;padding:12px 15px;width:100%;border-radius:30px;background:#994824;color:white}
+#trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+#trace.shown{display:block}
+#traceLine{fill:none;stroke:#ffcf78;stroke-width:clamp(5px,1.2vmin,13px);stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #552302);stroke-dasharray:1;animation:drawE 1.9s ease-out}
+#traceWords{fill:#fff9e9;stroke:#382010;stroke-width:5;stroke-linejoin:round;paint-order:stroke;font:600 clamp(.75rem,2vmin,1.1rem) -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-anchor:middle;dominant-baseline:central;animation:wordsIn 2s ease-in}
+@keyframes drawE{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wordsIn{0%,65%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#traceLine,#traceWords{animation:none}}
+@media(max-width:850px),(max-height:620px){
+ .tools #explore{padding:0;width:39px;min-width:39px}
+ #explore span{display:none}
+ #rooms{padding:24px 17px}
+ .stops button,.groups label{font-size:.84rem}
+}
+
+@media(max-height:790px){
+ #rooms{padding:20px 23px;max-height:94dvh}
+ #rooms h2{margin:6px 0 13px;font-size:1.6rem}
+ #rooms h3{margin:11px 0 6px}
+ .stops button{min-height:34px}
+ .groups{row-gap:3px}
+ #doneRooms{margin-top:11px;padding:10px 15px}
+}
+header{text-shadow:0 1px 6px #faf2dd,0 0 25px #fff6e3}
+.hint{color:#493321;text-shadow:0 0 5px #fffbf1,0 0 10px #fffbf1}
+.night .hint{text-shadow:0 0 5px #101525,0 0 10px #101525}

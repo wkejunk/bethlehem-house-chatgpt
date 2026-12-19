@@ -1,5 +1,5 @@
 import {nightSky} from './sky.js'
-import {slices,lamps} from './model.js?v=flock2'
+import {slices,lamps} from './model.js?v=home4'
 // Depth-buffer renderer for devices without WebGL 2.
 export function compat(canvas){
  const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas'),s=scratch.getContext('2d')
@@ -10,30 +10,59 @@ export function compat(canvas){
  let scale=Math.min(1,(moving?600:1600)/Math.max(canvas.width,canvas.height))
  let w=scratch.width=Math.max(1,Math.round(canvas.width*scale)),h=scratch.height=Math.max(1,Math.round(canvas.height*scale))
  let normals=night?new Float32Array(w*h*4):null,mat=cam.matrix,z=new Float32Array(w*h).fill(-100),image=s.createImageData(w,h),data=image.data
+ // Clip the few triangles crossing the near plane before dividing by depth.
+ const clipped=new Float32Array(12)
+ function clip(){
+  let n=0
+  for(let j=0,i=6;j<9;i=j,j+=3){
+   const w=t[i+2],v=t[j+2]
+   if((w>=cam.near)!==(v>=cam.near)){
+    const f=(cam.near-w)/(v-w)
+    clipped[n++]=t[i]+f*(t[j]-t[i])
+    clipped[n++]=t[i+1]+f*(t[j+1]-t[i+1])
+    clipped[n++]=cam.near
+   }
+   if(v>=cam.near){clipped[n++]=t[j];clipped[n++]=t[j+1];clipped[n++]=v}
+  }
+  for(let j=0;j<n;j+=3){
+   let w=clipped[j+2]
+   clipped[j]/=w;clipped[j+1]/=w;clipped[j+2]=cam.A+cam.B/w
+  }
+  return n
+ }
  for(let key of visible){
  let a=slices[key]
  for(let i=0;i<a.length;i+=30){
  for(let l=0;l<3;l++){
  let j=i+l*10
- for(let m=0;m<3;m++)t[l*3+m]=mat[m]*a[j]+mat[4+m]*a[j+1]+mat[8+m]*a[j+2]+mat[12+m]
+ for(let q=0;q<3;q++){
+ let m=cam.eye&&q===2?3:q
+ t[l*3+q]=mat[m]*a[j]+mat[4+m]*a[j+1]+mat[8+m]*a[j+2]+mat[12+m]
+ }
+ }
+ let count=cam.eye?clip():9
+ for(let v=3;v+3<count;v+=3){
+ if(cam.eye){
+  t.set(clipped.subarray(0,3));t.set(clipped.subarray(v,v+6),3)
  }
  let x0=(t[0]+1)*w*.5,y0=(1-t[1])*h*.5,x1=(t[3]+1)*w*.5,y1=(1-t[4])*h*.5,x2=(t[6]+1)*w*.5,y2=(1-t[7])*h*.5
  let minx=Math.max(0,Math.ceil(Math.min(x0,x1,x2))),maxx=Math.min(w-1,Math.max(x0,x1,x2)),miny=Math.max(0,Math.ceil(Math.min(y0,y1,y2))),maxy=Math.min(h-1,Math.max(y0,y1,y2))
  let ax=x1-x0,ay=y1-y0,bx=x2-x0,by=y2-y0,d=ax*by-ay*bx
  if(Math.abs(d)<1e-6||maxx<minx||maxy<miny)continue
  let m=a[i+9],ny=a[i+4],lum=Math.max(0,-.42*a[i+3]+.76*ny+.51*a[i+5])
- let light=m===6?1:(.55+.175*ny+.404*lum)*(m==7?1.18:1)
+ let light=m===6||m===10?1:(.55+.175*ny+.404*lum)*(m==7?1.18:1)
  for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
  let u=((x-x0)*by-(y-y0)*bx)/d,b=((y-y0)*ax-(x-x0)*ay)/d,c=1-u-b
  if(u<0||b<0||c<0)continue
  let idx=y*w+x,dep=-(t[2]*c+t[5]*u+t[8]*b)
- if(dep<=z[idx])continue
+ if(dep< -1||dep<=z[idx])continue
  z[idx]=dep
  if(night){
  normals[4*idx]=a[i+3];normals[4*idx+1]=ny;normals[4*idx+2]=a[i+5];normals[4*idx+3]=m
  }
  let f=255*((night?1:light)+(moving?0:(Math.random()-.5)*(m===6?.01:.052)))
  data[idx*4]=a[i+6]*f;data[idx*4+1]=a[i+7]*f;data[idx*4+2]=a[i+8]*f;data[idx*4+3]=255
+ }
  }
  }
  }
@@ -46,7 +75,15 @@ export function compat(canvas){
  }
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
  let i=y*w+x,k=4*i,m=normals[k+3],u=((2*x/w-1)-mat[12])*(size*w/h)**2*.25,v=(1-2*y/h-mat[13])*size*size*.25,r=(-z[i]-mat[14])*1600
+ if(m===10||z[i]===-100)continue
  let px=u*mat[0]+v*mat[1]+r*mat[2],py=u*mat[4]+v*mat[5]+r*mat[6],pz=u*mat[8]+v*mat[9]+r*mat[10],power=0,halo=0
+ if(cam.eye){
+  const d=cam.distance(-z[i]),dx=(2*x/w-1)*w/h/cam.f,dy=(1-2*y/h)/cam.f
+  const [right,up,ahead]=cam.rows
+  px=cam.eye[0]+d*(dx*right[0]+dy*up[0]+ahead[0])
+  py=cam.eye[1]+d*(dx*right[1]+dy*up[1]+ahead[1])
+  pz=cam.eye[2]+d*(dx*right[2]+dy*up[2]+ahead[2])
+ }
  for(let l of fire){
  let d1=(x/w-.5-l[4]*.5)*size*w/h,d2=(y/h-.5+l[5]*.5)*size
  if(l[7]&&d1*d1+d2*d2<.64){

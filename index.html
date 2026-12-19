@@ -4,7 +4,7 @@
 <title>A House in Bethlehem · Luke 2</title>
 <meta name="description" content="Explore a proposed setting for the Nativity in a three-dimensional pillared house. Look inside the upper guest room and the manger between the pillars.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23a14f2b' d='M16 0L19 13L32 16L19 19L16 32L13 19L0 16L13 13Z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=flock2"></head>
+<link rel="stylesheet" href="style.css?v=home4"></head>
 <body>
 <main>
 <canvas tabindex="0" aria-label="3D Nativity in a house in Bethlehem. Use the people and animals switch to see the house alone. Drag or use arrow keys to orbit. Use plus and minus to zoom. Press Home to reset."></canvas>
@@ -14,8 +14,10 @@
 <button id="population" aria-label="People and animals" aria-pressed="true" title="Hide people and animals">People &amp; animals<span></span></button>
 <button id="night" data-i="night" aria-pressed="false" title="Night mode">Night<span></span></button>
 <button data-i="tag" id="labels" aria-pressed="true" title="Hide labels">Labels<span></span></button></div><button id="sources" aria-label="Sources" data-i="book">Sources</button><button id="full" data-i="full" aria-label="Full screen" title="Full screen"></button></section>
+<svg id="trace" aria-hidden="true"><path id="traceLine" pathLength="1"/><g id="traceWords"><text>Storeroom</text><text>Animal pen</text><text>Middle room</text><text>Workroom</text></g></svg>
 <div id="pins"></div>
 <section class="tools" aria-label="Camera controls">
+<button data-i="layers" id="explore" title="Explore rooms and people" aria-label="Explore rooms and people" aria-haspopup="dialog"><span>Explore</span></button>
 <div><button data-i="plus" id="closer" title="Zoom in" aria-label="Zoom in"></button><button data-i="minus" id="farther" title="Zoom out" aria-label="Zoom out"></button></div>
 <button data-i="reset" id="reset" aria-label="Reset view" title="Reset view"></button>
 </section>
@@ -31,7 +33,7 @@
 <div class="hint"><span data-i="orbit">Drag to rotate</span><b>·</b><span data-i="mouse">Scroll to zoom</span><b>·</b><span data-i="pan">Shift + drag to pan</span><b>·</b><span data-i="hand">Click objects to interact</span></div>
 </footer>
 <div id="error" hidden></div><div id="toast" role="status" hidden></div>
-<dialog aria-labelledby="about"><button data-i="close" id="close" aria-label="Close sources"></button>
+<dialog id="sourcesBox" aria-labelledby="about"><button data-i="close" id="close" aria-label="Close sources"></button>
 <div class="kicker">Luke 2 <span></span> Reconstruction notes</div>
 <h2 id="about">A house with a manger</h2>
 <p>Why would a feeding trough be within reach of a mother giving birth? Michael LeFebvre pictures a home in Bethlehem with relatives sharing the lodging space upstairs and a small animal pen downstairs.</p>
@@ -48,8 +50,33 @@
 <a href="https://vimeo.com/195010092#t=2m20s" target="_blank" rel="noopener">Watch Luke 2 and Jesus’ Birthplace on Vimeo</a>
 <h3>Was there room upstairs?</h3>
 <p>Fourteen figures share the upper room in this model. About 43 m² of floor, less 15 m² for furnishings and access, leaves 28 m². A sleeping space of 1.75 to 2.25 m² per person suggests roughly 12–16 occupants. A family needing privacy for childbirth might have gone downstairs even with fewer guests.</p>
-<p class="fine">Luke gives no floor plan or headcount. The figures, clothes, household animals, cistern, and room dimensions illustrate one possible scene. Use the People &amp; animals switch to examine the building on its own.</p>
+<p class="fine">Luke gives no floor plan or headcount. The house draws on an earlier Israelite four-room design. The figures, ovens, cistern, furnishings and room layouts illustrate one possible scene. The household helpers and the lamb are imagined details. Use the People &amp; animals switch to examine the building on its own.</p>
 <p class="fine">Scripture excerpts from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. ESV Text Edition 2025. Used by permission. All rights reserved. <a href="https://www.crossway.org/permissions/" target="_blank" rel="noopener">Crossway permissions</a></p>
 </dialog>
+<dialog id="rooms" aria-labelledby="roomsTitle">
+<button id="closeRooms" aria-label="Close" data-i="close"></button>
+<div class="kicker">A house in Bethlehem</div>
+<h2 id="roomsTitle">Explore the house</h2>
+<div class="stops">
+<button data-stop="plan">E floor plan</button><button data-stop="inside">Walk inside</button>
+<button data-stop="oven">Tabun oven</button><button data-stop="cistern">Cistern</button>
+<button data-stop="hearth">Cooking hearth</button><button data-stop="grinding">Mortar &amp; quern</button>
+<button data-stop="pen">Pen gate</button><button data-stop="eating">Shared meal</button>
+<button data-stop="crowd">Guest room</button><button data-stop="shepherds">Shepherds</button>
+</div>
+<h3>Middle room</h3>
+<div class="stops"><button id="chores">Daily work</button><button id="birth">Nativity</button></div>
+<p id="arrangement"></p>
+<h3>People &amp; animals</h3>
+<div class="groups">
+<label><input type="checkbox" data-group="lodgers" checked>14 upstairs</label>
+<label><input type="checkbox" data-group="flock" checked>Sheep &amp; goats</label>
+<label><input type="checkbox" data-group="family" checked>Holy Family</label>
+<label><input type="checkbox" data-group="shepherds" checked>5 shepherds</label>
+<label><input type="checkbox" data-group="baker">Baker</label>
+<label><input type="checkbox" data-group="attendant">Attendant</label>
+</div>
+<button id="doneRooms">Return to house</button>
+</dialog>
 </main>
-<script type="module" src="app.js?v=flock2"></script></body></html>
+<script type="module" src="app.js?v=home4"></script></body></html>

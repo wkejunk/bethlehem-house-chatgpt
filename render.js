@@ -1,5 +1,5 @@
 import {nightSky} from './sky.js'
-import {slices,lamps,movable,dot,cross,unit,mul,sub} from './model.js?v=flock2'
+import {slices,lamps,movable,dot,cross,unit,mul,sub} from './model.js?v=home4'
 export function camera([az,el,x,y,z,size],aspect,depth=40,dy=0){
  let a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  let right=[b,0,-a],up=[-a*c,d,-b*c],front=[a*d,c,b*d],focus=[x,y,z]
@@ -7,6 +7,21 @@ export function camera([az,el,x,y,z,size],aspect,depth=40,dy=0){
  let matrix=new Float32Array([0,1,2,3].flatMap(i=>[...rows.map((row,j)=>i<3?row[i]:-dot(row,focus)+(j===1?dy:0)),i===3?1:0]))
  function project(p){return rows.map((r,i)=>dot(r,sub(p,focus))+(i===1?dy:0))}
  return {matrix,project,front,rows}
+}
+// The interior camera moves along the aisle. Its eye stays at standing height.
+export function interiorCamera([az,el,x,y,z],aspect){
+ const {rows,front}=camera([az,el,0,0,0,2],1,1)
+ const eye=[x,y,z],near=.12,far=40,f=Math.min(1.56,1.75*aspect)
+ const A=(far+near)/(far-near),B=-2*near*far/(far-near)
+ const axes=[mul(rows[0],f/aspect),mul(rows[1],f),mul(rows[2],A),rows[2]]
+ const matrix=new Float32Array([0,1,2,3].flatMap(i=>axes.map((r,j)=>i<3?r[i]:-dot(eye,r)+(j===2?B:0))))
+ const distance=d=>B/(d-A)
+ function project(p){
+  const rel=sub(p,eye),w=dot(rows[2],rel)
+  if(w<near)return [4,4,2]
+  return [dot(axes[0],rel)/w,dot(axes[1],rel)/w,A+B/w]
+ }
+ return {rows,front,eye,near,A,B,distance,project,matrix,f}
 }
 const vert=`#version 300 es
 layout(location=0) in vec3 pos;
@@ -44,6 +59,7 @@ uniform vec3 sun;
 uniform bool night;
 uniform sampler2DShadow depths;
 uniform vec4 flames[5];
+uniform float simmer;
 float exposed(vec3 v,int row){
  vec3 a=abs(v);
  int axis=a.x>a.y&&a.x>a.z?0:(a.y>a.z?2:4);
@@ -75,7 +91,18 @@ float shade(vec3 norm){
  return s/12.;
 }
 void main(){
+ if(m==10){color=vec4(c,1.);return;}
  vec3 norm=normalize(n);
+ // Small rings break the surface of the stew. The clock stops in reduced motion.
+ float ring=0.;
+ if(m==11&&norm.y>.75){
+  for(int j=0;j<8;j++){
+   float k=float(j),age=fract(simmer*.75+k*.382);
+   vec2 seed=vec2(-.432,.46)+.115*vec2(cos(k*2.4),sin(k*2.4));
+   float r=distance(seed,p.xz);
+   ring+=max(0.,1.-abs(r-.035*age)*280.)*(1.-age);
+  }
+ }
  if(m==7&&norm.y<0.)norm=-norm;
  vec2 u=abs(norm.y)>.68?p.xz:(abs(norm.x)>.7?p.zy:p.xy);
  vec2 v=u+vec2(p.y+p.z,p.x-p.y)*.019;
@@ -124,6 +151,11 @@ void main(){
  color=vec4(min(vec3(1.),value*base+warm),m==6?0.:1.);
  if(m==9)color=vec4(1.,.92,.55,1.);
  }else color=vec4(c*radiance*(1.+tex),1.);
+ color.rgb+=vec3(.86,.48,.13)*ring;
+ // Local ember light on the bread and the inner wall of the tabun.
+ if(p.y<.43&&p.y>.18&&distance(p.xz,vec2(-2.285,.302))<.34){
+  color.rgb+=vec3(.48,.24,.075)*c*(1.-smoothstep(.24,.43,p.y));
+ }
 }`
 const screen=`#version 300 es
 out vec2 uv;
@@ -136,12 +168,15 @@ precision highp float;
 precision highp sampler2D;
 uniform sampler2D pic,depth,backdrop;
 uniform bool useSky;
-uniform vec2 span;
+uniform vec2 span,depthAB;
 uniform vec4 glow[5];
 in vec2 uv;
 out vec4 result;
 float hash(vec2 p){return fract(52.982*fract(.06711056*p.x+.00583715*p.y));}
-float ht(vec2 v){return (0.5-texture(depth,v).r)*80.;}
+float ht(vec2 v){
+ float d=texture(depth,v).r*2.-1.;
+ return depthAB.y==0.?-40.*d:-depthAB.y/(d-depthAB.x);
+}
 vec3 normal(vec2 v,float z){
  vec2 e=1./vec2(textureSize(depth,0));
  float l=z-ht(v-vec2(e.x,0)),r=ht(v+vec2(e.x,0))-z,b=z-ht(v-vec2(0,e.y)),t=ht(v+vec2(0,e.y))-z;
@@ -248,7 +283,7 @@ export function renderer(canvas){
  return function render(cam,visible,size,moving,state={}){
  const {night=false,power=[],pose=''}=state
  let lit=lamps.map((p,i)=>[...p,night&&visible.includes('fire'+i)?power[i]:0])
- let lightUV=lit.map(([x,y,z,k])=>{let [a,b,d]=cam.project([x,y,z]);return [(a+1)/2,(b+1)/2,-40*d,k]})
+ let lightUV=lit.map(([x,y,z,k])=>{let [a,b,d]=cam.project([x,y,z]);return [(a+1)/2,(b+1)/2,cam.eye?-cam.distance(d):-40*d,k]})
  for(let key in movable){
  g.bindBuffer(g.ARRAY_BUFFER,buffers[key])
  g.bufferSubData(g.ARRAY_BUFFER,0,slices[key])
@@ -289,12 +324,14 @@ export function renderer(canvas){
  g.useProgram(main);mat(main,'cam',cam.matrix);mat(main,'light',sun.matrix);g.uniform3fv(attr(main,'sun'),sun.front)
  g.uniform1i(attr(main,'night'),night?1:0)
  g.uniform4fv(attr(main,'flames[0]'),lit.flat())
+ g.uniform1f(attr(main,'simmer'),state.simmer||0)
  bind(main,'depths',points.z,2)
  bind(main,'shadow',atlas.z,0);bind(main,'noiseTex',noise,1);draw(visible)
  g.disable(g.DEPTH_TEST);g.bindFramebuffer(F,null);g.viewport(0,0,w,h)
  g.useProgram(post);bind(post,'pic',scene.c,0);bind(post,'depth',scene.z,1)
  bind(post,'backdrop',skyMap,3);g.uniform1i(attr(post,'useSky'),night?1:0)
  g.uniform4fv(attr(post,'glow[0]'),lightUV.flat())
+ g.uniform2f(attr(post,'depthAB'),cam.A||0,cam.B||0)
  g.uniform2f(attr(post,'span'),size*w/h,size)
  g.drawArrays(g.TRIANGLES,0,3)
  }

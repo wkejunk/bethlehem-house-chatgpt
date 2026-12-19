@@ -1,8 +1,9 @@
-import {lamps,slices,shiftPart,cisternCenter} from './model.js?v=flock2'
-import {compat} from './compat.js?v=flock2'
-import {camera,renderer} from './render.js?v=flock2'
+import {lamps,slices,shiftPart,cisternCenter} from './model.js?v=home4'
+import {compat} from './compat.js?v=home4'
+import {camera,interiorCamera,renderer} from './render.js?v=home4'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
+layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
 night:'<path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>',
 hand:'<path d="M7 12V5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v3-2a1.5 1.5 0 0 1 3 0v3-1a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a7 7 0 0 1-5-3l-4-6q0-3 4 0Z"/>',
 book:'<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/>',
@@ -21,6 +22,11 @@ pan:'<path d="M3 12h18M12 3v18m-3-15 3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3
 for(let el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[el.dataset.i]+'</svg>')
 if(matchMedia('(pointer:coarse)').matches)$('.hint').innerHTML='<span>Drag to rotate</span> · <span>Pinch to zoom</span> · <span>Tap objects</span>'
 const views={
+ plan:[-Math.PI/2,Math.PI/2,0,.42,.04,11.8,11.6],
+ inside:[-.51,.317,-.055,1.52,3.72,3.72,4.2],
+ oven:[.23,1.006,-2.51,.325,.42,2.24,3.09],
+ hearth:[.19,1.047,-.241,.295,.48,2.29,3.3],
+ grinding:[.14,1.112,.04,.163,1.382,2.52,3.29],
  overview:[-.323,.273,-.21,2.32,.25,11.99,14.0],
  lower:[.128,1.267,-.24,.97,.18,12.63,13.6],
  guest:[.15,.524,0,3.744,-.575,9.84,12.45],
@@ -44,14 +50,18 @@ const views={
  entry:[-.252,.286,.055,1.075,2.72,3.97,4.54]
 }
 const info={
+ oven:['Tabun oven','Lift the clay lid to see flatbread baking above the embers. This oven is inspired by a traditional Palestinian tabun. Its shape and location are illustrative.',null,null,'ovenLid'],
+ hearth:['Cooking hearth','Open the pot to see the stew. Here a few stones support it above the coals. This scene imagines the middle room during the day, before the household clears a space to sleep.',null,null,'potLid'],
+ grinding:['Mortar and quern','The round mortar stands on three feet. A pestle crushes food inside it. At the saddle quern, a handstone rubs grain against the curved lower stone to grind flour.'],
+ inside:['Walk inside','Use + and − or scroll to move along the passage. Drag to look around. Reset returns you to the doorway.'],
  guest:['Upper guest room','The ESV translates κατάλυμα (kataluma) as “inn” at the birth and “guest room” on the night Jesus was betrayed. LeFebvre suggests the family ate and slept upstairs. In this reconstruction, 14 people share that space.','Luke 22:11','guest'],
  eating:['Eating area','At 2:20 in the video, bread, bowls, and a jug crowd a reed mat. A meal like this can take up the middle of the room and then be cleared for sleep. On the night Jesus was betrayed, he sent disciples to ask for a kataluma to share the Passover.','Luke 22:11','guest','dome','2:20'],
  sleeping:['Sleeping area','The sleeping mats lie around the shared meal. At night the family could move the dishes and spread more bedding. In LeFebvre’s reading, there was too little space left together for Mary, Joseph, and a newborn. Luke gives no headcount.','Luke 2:7','space'],
  crowd:['How many could fit?','The 14 people upstairs illustrate a group of 10 adults and 4 children. The room measures about 7.6 × 5.7 m inside. Allowing 15 m² for the ladder, posts, loom, household goods, and paths leaves about 28 m². At roughly 1.75–2.25 m² per sleeper, that suggests 12–16 people. A couple needing space for a birth could run out of suitable room sooner.','Luke 2:7','space'],
- manger:['The manger','At 3:52, LeFebvre points to troughs built into the divider between stone pillars. Animals could eat from one side while someone in the middle room reached over the other. Here Mary kneels beside the swaddled Jesus, with Joseph behind her.','Luke 2:7','manger',null,'3:52'],
+ manger:['The manger','At 3:52, LeFebvre points to troughs built into the divider between stone pillars. Animals could eat from one side while someone in the middle room reached over the other. Here Mary and Joseph kneel beside the swaddled Jesus.','Luke 2:7','manger',null,'3:52'],
  center:['Middle room','From the entrance you can look straight through to the storeroom. LeFebvre places Mary and Joseph in this passage, between the workroom and the pen. The mat beside the trough shows why Mary would have been able to reach her child without stepping into the pen.','Luke 2:7','manger',null,'4:24'],
  shepherds:['The shepherds','The shepherds hurried to Bethlehem after the angels left them. Here one kneels beside the mat, cradling a lamb. Two stand in the courtyard and two at the back of the middle room, each holding a staff. Luke tells us whom the shepherds found but gives no headcount or mention of a lamb.','Luke 2:16','shepherds'],
- work:['Workroom','Look to the left of the middle passage. At 2:59 the video shows a cooking vessel among hearthstones, a handstone for grinding, and baskets of grain. This bay keeps the tools of daily work close to the food stores at the back.','Luke 2:7','space',null,'2:59'],
+ work:['Workroom','Look to the left of the middle passage. The clay oven sits between the cistern and the ladder. Lift its cover to see the flatbread. The oven and the cooking arrangement in the next room illustrate how a household might prepare a meal.',null,null,'ovenLid'],
  pen:['Animal pen','In the video a sheep stands behind a gate of tied branches. LeFebvre distinguishes a household’s few animals from the larger flocks that shepherds tended outside town. Two sheep and two goats here show how animals could feed beside the family’s living space.','Luke 2:7','manger','gate','3:29'],
  store:['Storeroom','Look down from above and trace the shape of an E. The three long bays run toward this fourth room, which stretches across their ends. The jars seen through the middle doorway in the video suggest how the family might have kept supplies within reach.','Luke 2:7','space',null,'4:24'],
  ladder:['Ladder','At the left of the cutaway, the lower ladder comes up through a small opening. A second ladder continues toward the roof. LeFebvre uses the first climb to explain how the family’s lodging space could be separate from the activity downstairs.',null,null,null,'4:24'],
@@ -70,8 +80,8 @@ let labels={
  upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,1.6],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
  outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Roof hatch','roof',[-3.08,5.56,-.15],-1,-.061],washPin(.06)]
 }
-const actions={door:['Open front door','Close front door'],hatch:['Open roof hatch','Close roof hatch'],lid:['Uncover cistern','Replace stone cover'],gate:['Open pen gate','Close pen gate'],dome:['Reveal bread','Cover bread']}
-const objects={door:'door',wash:'wash',hatch:'hatch',hatchFrame:'hatch',cistern:'lid',lid:'lid',gate:'gate',dome:'dome',bread:'dome'}
+const actions={ovenLid:['Open oven','Close oven'],potLid:['Lift pot lid','Cover the stew'],door:['Open front door','Close front door'],hatch:['Open roof hatch','Close roof hatch'],lid:['Uncover cistern','Replace stone cover'],gate:['Open pen gate','Close pen gate'],dome:['Reveal bread','Cover bread']}
+const objects={oven:'ovenLid',ovenLid:'ovenLid',hearth:'potLid',potLid:'potLid',mill:'grinding',door:'door',wash:'wash',hatch:'hatch',hatchFrame:'hatch',cistern:'lid',lid:'lid',gate:'gate',dome:'dome',bread:'dome'}
 const poses=Object.fromEntries(Object.keys(actions).map(key=>[key,0]))
 const opened=Object.fromEntries(Object.keys(actions).map(key=>[key,false]))
 const switches=[true,true,true,true,true]
@@ -123,12 +133,15 @@ function lights(value){
  if(night)switches.fill(true)
  document.body.classList.toggle('night',night)
  $('#night').setAttribute('aria-pressed',night)
- updateAction();draw()
+ updateAction();draw();refreshClock()
+}
+function refreshClock(){
  clearInterval(timer)
- if(night&&!software&&!reduced())timer=setInterval(()=>{if(!document.hidden&&!drag.size&&!dirty&&!busy)draw()},155)
+ if((night||opened.potLid&&chores)&&!software&&!reduced())timer=setInterval(()=>{if(!document.hidden&&!drag.size&&!dirty&&!busy)draw()},155)
 }
 let busy=false
 function operate(key){
+ if(key==='grinding'){change(key);return}
  if(key==='wash'){change('wash');return}
  if(key.startsWith('lamp')){
  let i=+key.at(-1)
@@ -138,7 +151,8 @@ function operate(key){
  updateAction();draw();return
  }
  const target=opened[key]=!opened[key],first=poses[key],begin=performance.now()
- let messages={door:['Front door closed','Front door open'],hatch:['Roof hatch closed','Roof hatch open'],lid:['Cistern covered','Cistern open · stored water'],gate:['Pen gate closed','Pen gate open'],dome:['Bread covered','Flatbread uncovered']}
+ if(key==='potLid')refreshClock()
+ let messages={ovenLid:['Oven closed','Flatbread in the tabun'],potLid:['Pot covered','Stew on the hearth'],door:['Front door closed','Front door open'],hatch:['Roof hatch closed','Roof hatch open'],lid:['Cistern covered','Cistern open · stored water'],gate:['Pen gate closed','Pen gate open'],dome:['Bread covered','Flatbread uncovered']}
  toast(messages[key][Number(target)]);updateAction()
  function step(now){
  if(opened[key]!==target)return
@@ -152,7 +166,7 @@ function operate(key){
 // Test the actual projected triangles. A nearer wall blocks the selection.
 function pickPart(x,y){
  const m=cam.matrix,px=x/w*2-1,py=1-y/h*2
- let best=2,hit=null,pts=new Float32Array(9)
+ let best=cam.eye?40:2,hit=null,pts=new Float32Array(9)
  const keys=drawn.filter(k=>objects[k]||/^(lamp|fire)/.test(k))
  for(let key of [...keys,...drawn.filter(k=>!keys.includes(k)&&k!=='ground')]){
  if(!hit&&!keys.includes(key))break
@@ -161,6 +175,11 @@ function pickPart(x,y){
  for(let l=0;l<3;l++){
  let j=i+l*10
  for(let d=0;d<3;d++)pts[l*3+d]=a[j]*m[d]+a[j+1]*m[d+4]+a[j+2]*m[d+8]+m[d+12]
+ if(cam.eye){
+  // Solve the hit in homogeneous coordinates so walls behind the eye cannot mask it.
+  const w=pts[l*3+2]=a[j]*m[3]+a[j+1]*m[7]+a[j+2]*m[11]+m[15]
+  pts[l*3]+=px*(1-w);pts[l*3+1]+=py*(1-w)
+ }
  }
  let [x0,y0,z0,x1,y1,z1,x2,y2,z2]=pts
  let a1=x1-x0,a2=x2-x0,b1=y1-y0,b2=y2-y0,D=a1*b2-b1*a2
@@ -168,6 +187,7 @@ function pickPart(x,y){
  let u=((px-x0)*b2-(py-y0)*a2)/D,b=((py-y0)*a1-(px-x0)*b1)/D
  if(u<0||b<0||u+b>1)continue
  let depth=z0+u*(z1-z0)+b*(z2-z0)
+ if(cam.eye&&depth<cam.near)continue
  if(depth<best){
  best=depth;hit=objects[key]||(/^(lamp|fire)/.test(key)?'lamp'+key.at(-1):null)
  if(!hit)return null
@@ -177,16 +197,82 @@ function pickPart(x,y){
  return hit
 }
 let mode='overview',v=views.overview.slice(),render,show=true,dirty=0,anim=0,delay,w,h,cam,size,start,drag=new Map()
-const active=()=>['center','work','pen','store','lower','cistern','shepherds'].includes(mode)?'lower':['loom','eating','sleeping','oil','guest','crowd'].includes(mode)?'upper':['entry','roof','wash'].includes(mode)?'outside':mode==='ladder'?'overview':mode
+const active=()=>['plan','inside','oven','hearth','grinding','center','work','pen','store','lower','cistern','shepherds'].includes(mode)?'lower':['loom','eating','sleeping','oil','guest','crowd'].includes(mode)?'upper':['entry','roof','wash'].includes(mode)?'outside':mode==='ladder'?'overview':mode
+// Keep user choices when the main switch hides the people and animals.
+let chores=false
+const cast={family:true,lodgers:true,shepherds:true,flock:true,baker:false,attendant:false}
+const present=k=>populated&&cast[k]&&!(chores&&['family','shepherds','attendant'].includes(k))
+const workViews=['oven','hearth','grinding','work']
+const homeViews=['inside','manger','center','shepherds']
+function updateTour(){
+ refreshClock()
+ $('#chores').setAttribute('aria-pressed',String(chores))
+ $('#birth').setAttribute('aria-pressed',String(!chores))
+ $('#arrangement').textContent=chores?'The cooking tools take the place of the sleeping mat. Selecting the Holy Family, attendant or shepherds restores the Nativity.':'The family has cleared the hearth and laid a mat beside the manger. Choose Daily work to see the cooking tools.'
+ for(let el of document.querySelectorAll('[data-group]'))el.checked=present(el.dataset.group)
+ $('#population').setAttribute('aria-pressed',String(populated))
+ $('#population').title=populated?'Hide people and animals':'Show people and animals'
+}
+function setCast(k,on){
+ let returnToRoom=on&&chores&&['family','attendant','shepherds'].includes(k)&&workViews.includes(mode)
+ if(on){
+  if(['family','attendant','shepherds'].includes(k))chores=false
+  if(!populated)for(let key in cast)cast[key]=false
+  populated=true
+ }
+ cast[k]=on
+ if(!Object.values(cast).some(Boolean))populated=false
+ updateTour()
+ if(returnToRoom||mode==='shepherds'&&!present('shepherds'))change('lower')
+ else {updatePins();draw()}
+}
+function selectLayout(work){
+ chores=work
+ if(work&&homeViews.includes(mode)||!work&&workViews.includes(mode))change('lower')
+ else {updateTour();updatePins();draw()}
+}
+function tracePlan(){
+ const svg=$('#trace'),on=mode==='plan'&&show&&!busy
+ if(on!==svg.classList.contains('shown'))svg.classList.toggle('shown',on)
+ if(!on)return
+ const map=(x,z)=>{
+  let [u,v]=cam.project([x,.42,z])
+  return [(u+1)*w/2,(1-v)*h/2]
+ }
+ const root=map(0,-2.62),end=map(0,2.12)
+ let paths=['M'+map(2.61,-2.62)+' L'+map(-2.61,-2.62)]
+ for(let x of [2.61,0,-2.61])paths.push('M'+map(x,-2.62)+' L'+map(x,2.12))
+ $('#traceLine').setAttribute('d',paths.join(' '))
+ const pts=[root,map(2.61,.58),map(0,.58),map(-2.61,.58)]
+ document.querySelectorAll('#traceWords text').forEach((label,j)=>{
+  const [x,y]=pts[j],angle=Math.atan2(end[1]-root[1],end[0]-root[0])*180/Math.PI
+  label.setAttribute('transform','translate('+x+' '+y+') rotate('+(j===0?angle-90:angle)+')')
+ })
+}
+const rooms=$('#rooms')
+$('#explore').onclick=()=>{updateTour();rooms.showModal()}
+$('#doneRooms').onclick=$('#closeRooms').onclick=()=>rooms.close()
+$('#chores').onclick=()=>selectLayout(true)
+$('#birth').onclick=()=>selectLayout(false)
+for(let el of document.querySelectorAll('[data-group]'))el.onchange=()=>setCast(el.dataset.group,el.checked)
+for(let el of document.querySelectorAll('[data-stop]'))el.onclick=()=>{
+ rooms.close()
+ change(el.dataset.stop)
+}
+
 function updatePins(){
  pins.replaceChildren()
  for(let [name,key,p,sign,off] of labels[mode]||[]){
- if(!populated&&key==='shepherds')continue
- if(key==='crowd'&&!populated)name='Room capacity'
+ if(key==='shepherds'&&!present('shepherds'))continue
+ if(chores&&key==='center'){name='Cooking hearth';key='hearth';p=[-.43,.55,.46]}
+ if(chores&&key==='hearth')off=.144
+ if(key==='crowd'&&!present('lodgers'))name='Room capacity'
+
  let el=document.createElement('button');el.className='pin';el.textContent=name;el.insertAdjacentHTML('beforeend','<i><em></em></i>');el.onclick=()=>change(key);el.dataset.focus=key;el.anchor=[p,sign,off];pins.append(el)
  }
 }
 function place(){
+ tracePlan()
  let mobile=w<661,used=[]
  pins.hidden=!show
  for(let el of pins.children){
@@ -198,7 +284,7 @@ function place(){
  let top=Math.min(max,Math.max(min,y+off*Math.min(h,w*1.27)))
  if(mobile&&h>w){
  left=s<0?9:w-b-9
- let offsets={outside:{roof:-.194,entry:.05,wash:.238},overview:{guest:-.18,manger:.025,center:.066,wash:.226},lower:{shepherds:.27,wash:.191,store:-.195,work:-.045,center:.154,pen:-.07,manger:.036,cistern:-.163},upper:{crowd:-.194,loom:-.18,eating:-.038,sleeping:-.008,ladder:.095,oil:.13}}
+ let offsets={outside:{roof:-.194,entry:.05,wash:.238},overview:{guest:-.18,manger:.025,center:.066,wash:.226},lower:{shepherds:.27,wash:.191,store:-.195,work:-.045,center:.154,hearth:.154,pen:-.07,manger:.036,cistern:-.163},upper:{crowd:-.194,loom:-.18,eating:-.038,sleeping:-.008,ladder:.095,oil:.13}}
  let shift=offsets[mode]?.[el.dataset.focus]
  if(shift!=null)top=Math.min(max,Math.max(min,h*.47+Math.min(w,h*.54)*shift*1.68))
  }
@@ -229,20 +315,23 @@ function draw(moving=false){
  let room=Math.min(.34,(notes.offsetWidth+24)/w)*size*aspect*.48
  cv[2]-=Math.cos(v[0])*room;cv[4]+=Math.sin(v[0])*room
  }
- cam=camera(cv,aspect,40,portrait?(panel?-.156:.06):nightFrame?-.075:.014)
+ cam=mode==='inside'?interiorCamera(v,aspect):camera(cv,aspect,40,portrait?(panel?-.156:.06):nightFrame?-.075:.014)
  let section=active()
- let pieces=['ground','setting','olive','base','wash','gate','cistern','lid','lamp0','lamp1','lamp4']
+ let pieces=['oven','ovenLid','ground','setting','olive','base','wash','gate','cistern','lid','lamp0','lamp1','lamp4']
  if(['overview','outside','upper'].includes(section))pieces.push('joists','upper','bread','dome','lamp2','lamp3')
  if(['overview','outside'].includes(section))pieces.push('rafters')
  if(section=='outside')pieces.push('shell','door','hatchFrame','hatch')
- if(mode!=='manger')pieces.push('rightWall')
+ if(mode!=='manger'&&mode!=='pen')pieces.push('rightWall')
+ if(mode==='inside')pieces.push('joists','upper')
+ if(chores)pieces.push('hearth','potLid','mill')
+ else pieces.push('mat')
  if(populated){
- pieces.push('family','flock','shepherds')
- if(pieces.includes('upper'))pieces.push('lodgers')
+ for(let key of ['family','flock','shepherds','attendant','baker'])if(present(key))pieces.push(key)
+ if(present('lodgers')&&pieces.includes('upper')&&mode!=='inside')pieces.push('lodgers')
  }
  if(night)for(let i=0;i<5;i++)if(switches[i]&&pieces.includes('lamp'+i))pieces.push('fire'+i)
  drawn=pieces
- render(cam,pieces,size,moving,{night,portrait,compact:w<=990&&w>660,power:lamps.map((p,i)=>lightLevel(i)),pose:Object.values(poses).join(',')})
+ render(cam,pieces,size,moving,{night,portrait,simmer:!reduced()&&opened.potLid?performance.now()*.001:0,compact:w<=990&&w>660,power:lamps.map((p,i)=>lightLevel(i)),pose:Object.values(poses).join(',')})
  place()
 }
 function resize(){
@@ -251,19 +340,26 @@ function resize(){
  draw()
 }
 function change(key){
- cancelAnimationFrame(anim);clearTimeout(delay);mode=key
+ cancelAnimationFrame(anim);clearTimeout(delay)
+ const jump=mode==='inside'||key==='inside'
+ mode=key
+ if(workViews.includes(key))chores=true
+ if(homeViews.includes(key))chores=false
+ if(key==='shepherds'){cast.shepherds=true;populated=true}
+ updateTour()
  for(let el of document.querySelectorAll('[data-view]'))el.setAttribute('aria-pressed',el.dataset.view===active())
  describe(key)
  busy=true
  updatePins()
  let a=v.slice(),b=views[key].slice()
+ if(jump){v=b;busy=false;draw();return}
  a[0]=b[0]+Math.atan2(Math.sin(a[0]-b[0]),Math.cos(a[0]-b[0]))
  let then=performance.now()
  function loop(time){
  let k=reduced()?1:Math.min(1,Math.max(0,(time-then)/515))
  let t=k*k*(3-2*k)
  v=a.map((x,i)=>x*(1-t)+b[i]*t)
- draw(k<1);if(k<1)anim=requestAnimationFrame(loop);else busy=false
+ busy=k<1;draw(busy);if(busy)anim=requestAnimationFrame(loop)
  }
  anim=requestAnimationFrame(loop)
 }
@@ -273,9 +369,19 @@ function redraw(){
  if(!dirty)dirty=requestAnimationFrame(()=>{dirty=0;draw(true)})
  delay=setTimeout(()=>draw(),130)
 }
-function zoom(r){r=Math.max(1.45/v[5],Math.min(33/v[5],r));v[5]*=r;v[6]*=r;redraw()}
-function orbit(dx,dy){v[0]-=dx*.007;v[1]=Math.min(1.568,Math.max(.039,v[1]+dy*.006));redraw()}
-function pan(dx,dy){for(let i=0;i<3;i++)v[i+2]+=size/h*(-dx*cam.rows[0][i]*size*w/h/2+dy*cam.rows[1][i]*size/2);redraw()}
+function zoom(r){
+ if(mode==='inside'){
+  const z=Math.max(1.99,Math.min(3.95,v[4]+Math.log(r)*1.64))
+  const look=Math.atan2(-1.345,z-1.445)
+  v[0]+=look-Math.atan2(-1.345,v[4]-1.445)
+  v[1]=Math.max(-.65,Math.min(1.25,v[1]+(v[4]-z)*.137))
+  v[4]=z;redraw();return
+ }
+ r=Math.max(1.45/v[5],Math.min(33/v[5],r));v[5]*=r;v[6]*=r;redraw()}
+function orbit(dx,dy){
+ if(mode==='inside'){v[0]-=dx*.005;v[1]=Math.max(-.6,Math.min(1.34,v[1]+dy*.004));redraw();return}
+ v[0]-=dx*.007;v[1]=Math.min(1.568,Math.max(.039,v[1]+dy*.006));redraw()}
+function pan(dx,dy){if(mode==='inside'){orbit(dx,dy);return}for(let i=0;i<3;i++)v[i+2]+=size/h*(-dx*cam.rows[0][i]*size*w/h/2+dy*cam.rows[1][i]*size/2);redraw()}
 canvas.onpointerdown=e=>{down=!drag.size&&e.button===0?[e.clientX,e.clientY]:null;canvas.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY])}
 canvas.onpointerup=e=>{
  drag.delete(e.pointerId)
@@ -322,6 +428,7 @@ canvas.onkeydown=e=>{
 for(let el of document.querySelectorAll('[data-view]'))el.onclick=()=>change(el.dataset.view)
 $('#closer').onclick=()=>zoom(.82);$('#farther').onclick=()=>zoom(1/.82);$('#reset').onclick=()=>change(mode)
 $('#population').onclick=()=>{
+ if(!populated&&!Object.values(cast).some(Boolean))Object.assign(cast,{family:true,flock:true,lodgers:true,shepherds:true})
  populated=!populated
  $('#population').setAttribute('aria-pressed',String(populated))
  $('#population').title=populated?'Hide people and animals':'Show people and animals'
@@ -357,10 +464,7 @@ function followSceneLink(){
  if(window.location?.hash==='#night')lights(true)
  else if(window.location?.hash==='#day')lights(false)
  else if(window.location?.hash==='#cistern')change('cistern')
- else if(window.location?.hash==='#shepherds'){
-  if(!populated)$('#population').onclick()
-  change('shepherds')
- }
+ else if(['#plan','#inside','#oven','#hearth','#grinding','#shepherds','#work','#pen','#eating','#lower'].includes(window.location?.hash))change(window.location.hash.slice(1))
  else if(window.location?.hash==='#door')change('entry')
  else if(window.location?.hash==='#manger')change('manger')
  else if(window.location?.hash==='#roof'){lights(false);change('roof')}

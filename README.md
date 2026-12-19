@@ -6,6 +6,15 @@ An interactive 3D cutaway of a proposed setting for the Nativity. The house foll
 
 ## Explore
 
+Open **Explore** to select a room, change the arrangement of the middle bay, or show individual groups of people and animals. The four-room plan draws on an older Israelite design. Luke gives no floor plan or headcount.
+
+- The [E floor plan](https://wkejunk.github.io/bethlehem-house-chatgpt/#plan) traces the rear storeroom and the three parallel bays. Use Labels to hide the outline.
+- **Daily work** shows the [tabun oven](https://wkejunk.github.io/bethlehem-house-chatgpt/#oven), [hearth](https://wkejunk.github.io/bethlehem-house-chatgpt/#hearth) and [grinding tools](https://wkejunk.github.io/bethlehem-house-chatgpt/#grinding). Try lifting the oven cover and stew pot lid.
+- **Nativity** places the sleeping mat beside the trough. [Walk inside](https://wkejunk.github.io/bethlehem-house-chatgpt/#inside) and scroll or use the zoom buttons to move along the passage. Drag to look around.
+- Reveal the fourteen guests upstairs, the Holy Family, the shepherds or the flock separately. The baker and attendant are optional.
+
+## Controls
+
 - Drag to rotate, scroll or pinch to zoom, and Shift-drag to pan.
 - Select a room label to read about it. Turn off the labels or people and animals for an unobstructed view.
 - Switch on Night to see the stars. Click a clay lamp to change the light, or try the pen gate and bread cover.
