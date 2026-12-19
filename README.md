@@ -8,7 +8,8 @@ An interactive 3D cutaway of a proposed setting for the Nativity. The house foll
 
 - Drag to rotate, scroll or pinch to zoom, and Shift-drag to pan.
 - Select a room label to read about it. Turn off the labels or people and animals for an unobstructed view.
-- Switch on Night to see the stars. Click a clay lamp to change the light, or try the courtyard cistern, pen gate and bread cover.
+- Switch on Night to see the stars. Click a clay lamp to change the light, or try the pen gate and bread cover.
+- On the ground floor, uncover the [cistern](https://wkejunk.github.io/bethlehem-house-chatgpt/#cistern) at the back of the left workroom. Select [Shepherds](https://wkejunk.github.io/bethlehem-house-chatgpt/#shepherds) to see the kneeling shepherd with a lamb and four visitors carrying staffs.
 - In Exterior, click the [front door](https://wkejunk.github.io/bethlehem-house-chatgpt/#door) or its Open and Close button. Use the [manger view](https://wkejunk.github.io/bethlehem-house-chatgpt/#manger) for a closer look at Mary and the child.
 - In Exterior, choose [Roof hatch](https://wkejunk.github.io/bethlehem-house-chatgpt/#roof) to look down the ladder. Click the wooden hatch or use the button to open and close it. Select Foot washing to inspect the courtyard pot.
 

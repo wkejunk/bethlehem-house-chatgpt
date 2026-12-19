@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart} from './model.js?v=door1'
-import {compat} from './compat.js?v=door1'
-import {camera,renderer} from './render.js?v=door1'
+import {lamps,slices,shiftPart,cisternCenter} from './model.js?v=flock2'
+import {compat} from './compat.js?v=flock2'
+import {camera,renderer} from './render.js?v=flock2'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 night:'<path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/>',
@@ -30,10 +30,10 @@ const views={
  oil:[.645,.5,.63,3.084,1.05,2.02,2.89],
  roof:[.34,1.225,-3.055,5.56,-.73,3.95,3.85],
  wash:[.49,.807,-3.1,.42,3.64,2.83,3.04],
- cistern:[.34,.966,1.899,.436,3.32,3.89,5.06],
+ cistern:[.18,1.057,cisternCenter[0]+.42,.345,cisternCenter[1],2.99,4.34],
  manger:[1.098,.52,.664,1.01,1.16,3.23,4.04],
  crowd:[.036,1.21,0,3.42,-.377,10.82,12.51],
- shepherds:[.785,.417,-.17,.81,2.09,5.2,6.15],
+ shepherds:[.972,.949,.184,.845,1.51,6.24,7.05],
  outside:[-.565,.388,-.12,2.42,.35,13.8,14.1],
  center:[-.209,.795,-.05,.58,.91,6.6,7.5],
  work:[.493,.59,-2.52,.91,1.05,6.52,7.5],
@@ -50,14 +50,14 @@ const info={
  crowd:['How many could fit?','The 14 people upstairs illustrate a group of 10 adults and 4 children. The room measures about 7.6 × 5.7 m inside. Allowing 15 m² for the ladder, posts, loom, household goods, and paths leaves about 28 m². At roughly 1.75–2.25 m² per sleeper, that suggests 12–16 people. A couple needing space for a birth could run out of suitable room sooner.','Luke 2:7','space'],
  manger:['The manger','At 3:52, LeFebvre points to troughs built into the divider between stone pillars. Animals could eat from one side while someone in the middle room reached over the other. Here Mary kneels beside the swaddled Jesus, with Joseph behind her.','Luke 2:7','manger',null,'3:52'],
  center:['Middle room','From the entrance you can look straight through to the storeroom. LeFebvre places Mary and Joseph in this passage, between the workroom and the pen. The mat beside the trough shows why Mary would have been able to reach her child without stepping into the pen.','Luke 2:7','manger',null,'4:24'],
- shepherds:['The shepherds','The shepherds hurried to Bethlehem after the angels left them. Look for one shepherd kneeling beside the mat and another at the entrance. LeFebvre imagines them telling the people gathered in the house what they had heard. Luke gives no count of the shepherds.','Luke 2:16','shepherds'],
+ shepherds:['The shepherds','The shepherds hurried to Bethlehem after the angels left them. Here one kneels beside the mat, cradling a lamb. Two stand in the courtyard and two at the back of the middle room, each holding a staff. Luke tells us whom the shepherds found but gives no headcount or mention of a lamb.','Luke 2:16','shepherds'],
  work:['Workroom','Look to the left of the middle passage. At 2:59 the video shows a cooking vessel among hearthstones, a handstone for grinding, and baskets of grain. This bay keeps the tools of daily work close to the food stores at the back.','Luke 2:7','space',null,'2:59'],
  pen:['Animal pen','In the video a sheep stands behind a gate of tied branches. LeFebvre distinguishes a household’s few animals from the larger flocks that shepherds tended outside town. Two sheep and two goats here show how animals could feed beside the family’s living space.','Luke 2:7','manger','gate','3:29'],
  store:['Storeroom','Look down from above and trace the shape of an E. The three long bays run toward this fourth room, which stretches across their ends. The jars seen through the middle doorway in the video suggest how the family might have kept supplies within reach.','Luke 2:7','space',null,'4:24'],
  ladder:['Ladder','At the left of the cutaway, the lower ladder comes up through a small opening. A second ladder continues toward the roof. LeFebvre uses the first climb to explain how the family’s lodging space could be separate from the activity downstairs.',null,null,null,'4:24'],
  loom:['The loom','Notice the colored cloth on the rear wall and the weights pulling the loose threads taut. In the video the loom stands just behind the eating mat. It gives a sense of how the family shared one room for meals, work, and sleep.',null,null,null,'4:24'],
  entry:['Front door','LeFebvre suggests that Joseph sought hospitality from relatives in Bethlehem. Swing the wooden door out into the courtyard to see how the entrance leads straight into the middle room. The planks and pivot are details of this reconstruction.','Luke 2:7','space','door','4:24'],
- cistern:['Courtyard cistern','The video’s cutaway shows a low wall around an open forecourt. This model adds a covered cistern there to illustrate water storage. Lift its lid to see the water below. Its presence and position are conjectural.',null,null,'lid','4:24'],
+ cistern:['Workroom cistern','Lift the stone cover to see the water below. A cistern here would keep water within reach of the hearth. The covered opening at the back of the workroom is an imagined detail of this house.',null,null,'lid'],
  oil:['Oil lamp','The meal and loom share one room in the video. A small clay lamp by the dishes shows how a single wick could illuminate the meal while the sleeping mats stayed dim. Try the night setting and switch off this lamp to see the difference.',null,null,'lamp2','2:20'],
  wash:['Water for washing feet','In this reconstruction, the large clay pot to the left of the entrance holds water for washing guests’ feet. A host could offer a traveler water here to rinse off the road dust before stepping inside.'],
  roof:['Flat roof and hatch','Open the wooden cover to look down the second ladder into the upper room. The video shows the ladder and ceiling from below. The flat roof, low wall around its edge, and hinged cover show one way the family could have reached the roof.',null,null,'hatch','4:24']
@@ -65,10 +65,10 @@ const info={
 const esv={shepherds:'And they went with haste and found Mary and Joseph, and the baby lying in a manger.',space:'because there was no place for them in the inn.',manger:'wrapped him in swaddling cloths and laid him in a manger',guest:'Where is the guest room, where I may eat the Passover with my disciples?'}
 const washPin=(offset=-.052)=>['Foot washing','wash',[-3.38,.51,3.71],-1,offset]
 let labels={
- overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,1.52],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],['Cistern','cistern',[2.23,.528,3.38],1,.036],washPin()],
- lower:[['Shepherds','shepherds',[-1.11,1.33,3.62],-1,.099],['Storeroom','store',[-.21,.58,-2.83],-1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.008],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,1.49],1,.005],['Middle room','center',[.02,.14,1.86],-1,-.035],['Cistern','cistern',[2.22,.536,3.38],1,.042],washPin(.013)],
+ overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,1.52],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],washPin()],
+ lower:[['Shepherds','shepherds',[-1.11,1.33,3.62],-1,.099],['Storeroom','store',[-.21,.58,-2.83],1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.015],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,1.49],1,.005],['Middle room','center',[.02,.14,1.86],1,.062],['Cistern','cistern',[cisternCenter[0],.52,cisternCenter[1]],-1,-.048],washPin(.013)],
  upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,1.6],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
- outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Cistern','cistern',[2.22,.541,3.39],1,.032],['Roof hatch','roof',[-3.08,5.56,-.15],-1,-.061],washPin(.06)]
+ outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Roof hatch','roof',[-3.08,5.56,-.15],-1,-.061],washPin(.06)]
 }
 const actions={door:['Open front door','Close front door'],hatch:['Open roof hatch','Close roof hatch'],lid:['Uncover cistern','Replace stone cover'],gate:['Open pen gate','Close pen gate'],dome:['Reveal bread','Cover bread']}
 const objects={door:'door',wash:'wash',hatch:'hatch',hatchFrame:'hatch',cistern:'lid',lid:'lid',gate:'gate',dome:'dome',bread:'dome'}
@@ -198,7 +198,7 @@ function place(){
  let top=Math.min(max,Math.max(min,y+off*Math.min(h,w*1.27)))
  if(mobile&&h>w){
  left=s<0?9:w-b-9
- let offsets={outside:{roof:-.194,entry:.05,wash:.238,cistern:.168},overview:{guest:-.18,manger:.025,center:.066,wash:.226,cistern:.15},lower:{shepherds:.27,wash:.191,store:-.195,work:-.089,center:.03,pen:-.113,manger:.034,cistern:.165},upper:{crowd:-.194,loom:-.18,eating:-.038,sleeping:-.008,ladder:.095,oil:.13}}
+ let offsets={outside:{roof:-.194,entry:.05,wash:.238},overview:{guest:-.18,manger:.025,center:.066,wash:.226},lower:{shepherds:.27,wash:.191,store:-.195,work:-.045,center:.154,pen:-.07,manger:.036,cistern:-.163},upper:{crowd:-.194,loom:-.18,eating:-.038,sleeping:-.008,ladder:.095,oil:.13}}
  let shift=offsets[mode]?.[el.dataset.focus]
  if(shift!=null)top=Math.min(max,Math.max(min,h*.47+Math.min(w,h*.54)*shift*1.68))
  }
@@ -356,6 +356,11 @@ window.addEventListener('resize',resize)
 function followSceneLink(){
  if(window.location?.hash==='#night')lights(true)
  else if(window.location?.hash==='#day')lights(false)
+ else if(window.location?.hash==='#cistern')change('cistern')
+ else if(window.location?.hash==='#shepherds'){
+  if(!populated)$('#population').onclick()
+  change('shepherds')
+ }
  else if(window.location?.hash==='#door')change('entry')
  else if(window.location?.hash==='#manger')change('manger')
  else if(window.location?.hash==='#roof'){lights(false);change('roof')}
