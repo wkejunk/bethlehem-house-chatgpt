@@ -62,6 +62,7 @@ header{top:12px}h1{font-size:1.7rem;margin:0}.star{height:19px}.kicker{font-size
 #act:hover{background:#71341d}
 #toast{position:absolute;bottom:138px;left:50%;transform:translateX(-50%);background:#392719f5;color:white;pointer-events:none;padding:10px 18px;border-radius:28px;white-space:nowrap;font-size:.9rem;z-index:4}
 .night{background:#131d2c;color:#f6e9d8;--accent:#efb374;--shadow:0 5px 18px #02041140}
+header{text-shadow:0 0 7px #f8eddbd0,0 0 18px #f8eddbb0}
 .night header{text-shadow:0 2px 12px #0b1228}
 .night :is(.actions button,.tools>*,nav,.pin,#detail,dialog,#labels[aria-pressed=true]){background:#202b3cef;border-color:#f3dcbb40;color:#fff2da}
 .night :is(.hint,#detail p,.fine){color:#d4dbe6}

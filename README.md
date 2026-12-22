@@ -17,6 +17,8 @@ Open **Explore** to select a room, change the arrangement of the middle bay, or 
 
 - Drag to rotate, scroll or pinch to zoom, and Shift-drag to pan.
 - Select a room label to read about it. Turn off the labels or people and animals for an unobstructed view.
+- Turn the view to look across the terraced hills. The sky, the stars and the bright star keep their places in the world, so the star stands behind the house from the front and leaves the frame as you circle round.
+- The sheep and goats graze, chew and flick their ears. They stay still if your device asks for reduced motion.
 - Switch on Night to see the stars. Click a clay lamp to change the light, or try the pen gate and bread cover.
 - On the ground floor, uncover the [cistern](https://wkejunk.github.io/bethlehem-house-chatgpt/#cistern) at the back of the left workroom. Select [Shepherds](https://wkejunk.github.io/bethlehem-house-chatgpt/#shepherds) to see the kneeling shepherd with a lamb and four visitors carrying staffs.
 - In Exterior, click the [front door](https://wkejunk.github.io/bethlehem-house-chatgpt/#door) or its Open and Close button. Use the [manger view](https://wkejunk.github.io/bethlehem-house-chatgpt/#manger) for a closer look at Mary and the child.
@@ -26,4 +28,6 @@ Open **Explore** to select a room, change the arrangement of the middle bay, or 
 
 Serve this folder using `python3 -m http.server 8000` and visit `http://localhost:8000/`. The site uses browser-native modules, WebGL 2 and a software rendering fallback. No dependencies or build step are required.
 
-GitHub Pages serves the root of the main branch. The model is in `model.js`, the sky in `sky.js`, the renderers in `render.js` and `compat.js`, and the controls and room notes in `app.js`.
+GitHub Pages serves the root of the main branch. The weathering of the walls and timber follows the look of the Israelite house replica at the Harvard Semitic Museum. The hills are illustrative.
+
+The model, landscape and animal movement are in `model.js`, the sky in `sky.js`, the renderers in `render.js` and `compat.js`, and the controls and room notes in `app.js`.

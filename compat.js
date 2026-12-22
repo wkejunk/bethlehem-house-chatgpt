@@ -1,5 +1,5 @@
-import {nightSky} from './sky.js'
-import {slices,lamps} from './model.js?v=home4'
+import {skyAt,stars,haze} from './sky.js?v=home5'
+import {slices,lamps} from './model.js?v=home5'
 // Depth-buffer renderer for devices without WebGL 2.
 export function compat(canvas){
  const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas'),s=scratch.getContext('2d')
@@ -49,7 +49,8 @@ export function compat(canvas){
  let minx=Math.max(0,Math.ceil(Math.min(x0,x1,x2))),maxx=Math.min(w-1,Math.max(x0,x1,x2)),miny=Math.max(0,Math.ceil(Math.min(y0,y1,y2))),maxy=Math.min(h-1,Math.max(y0,y1,y2))
  let ax=x1-x0,ay=y1-y0,bx=x2-x0,by=y2-y0,d=ax*by-ay*bx
  if(Math.abs(d)<1e-6||maxx<minx||maxy<miny)continue
- let m=a[i+9],ny=a[i+4],lum=Math.max(0,-.42*a[i+3]+.76*ny+.51*a[i+5])
+ let wear=a[i+9]%1,m=Math.floor(a[i+9]),ny=a[i+4],lum=Math.max(0,-.42*a[i+3]+.76*ny+.51*a[i+5])
+ if(m===13&&wear>.5)continue
  let light=m===6||m===10?1:(.55+.175*ny+.404*lum)*(m==7?1.18:1)
  for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
  let u=((x-x0)*by-(y-y0)*bx)/d,b=((y-y0)*ax-(x-x0)*ay)/d,c=1-u-b
@@ -78,8 +79,9 @@ export function compat(canvas){
  if(m===10||z[i]===-100)continue
  let px=u*mat[0]+v*mat[1]+r*mat[2],py=u*mat[4]+v*mat[5]+r*mat[6],pz=u*mat[8]+v*mat[9]+r*mat[10],power=0,halo=0
  if(cam.eye){
-  const d=cam.distance(-z[i]),dx=(2*x/w-1)*w/h/cam.f,dy=(1-2*y/h)/cam.f
+  const d=cam.distance(-z[i]),dx=(2*x/w-1)*w/h/cam.f,dy=(1-2*y/h-cam.shift)/cam.f
   const [right,up,ahead]=cam.rows
+  // Undo the vertical shift of the lens.
   px=cam.eye[0]+d*(dx*right[0]+dy*up[0]+ahead[0])
   py=cam.eye[1]+d*(dx*right[1]+dy*up[1]+ahead[1])
   pz=cam.eye[2]+d*(dx*right[2]+dy*up[2]+ahead[2])
@@ -111,14 +113,27 @@ export function compat(canvas){
  }
  for(let k=0;k<3;k++)data[i*4+k]*=1-oc*.047
  }
- if(night){
- const skyPixels=nightSky(w,h,state.portrait,state.compact).data
- for(let i=0;i<data.length;i+=4){
- if(normals[i+3]!==6&&data[i+3]!==0)continue
- const amount=skyPixels[i+3]/255
- for(let j=0;j<3;j++)data[i+j]=skyPixels[i+j]*amount+data[i+j]*(1-amount)
- data[i+3]=255
+ // Distant slopes fade toward the horizon.
+ const mist=night?haze.night:haze.day
+ for(let i=0;i<z.length;i++)if(z[i]!==-100){
+ const amount=.93*(1-Math.exp(-Math.max(0,cam.distance(-z[i])-26)/(night?150:190)))
+ if(amount>.01)for(let j=0;j<3;j++)data[i*4+j]+=(255*mist[j]-data[i*4+j])*amount
  }
+ const [right,up,ahead]=cam.rows,bright=night?[36,44,62]:[0,0,0]
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ const i=y*w+x
+ if(z[i]!==-100)continue
+ let dx=(2*x/w-1)*cam.aspect/cam.f,dy=(1-2*y/h-cam.shift)/cam.f,d=ahead.map((v,k)=>v+dx*right[k]+dy*up[k]),l=Math.hypot(...d)
+ let c=skyAt(d.map(v=>v/l),night)
+ for(let j=0;j<3;j++)data[i*4+j]=255*c[j]
+ data[i*4+3]=255
+ }
+ if(night)for(let [a,b,c,mag] of stars){
+ let q=[a,b,c],f=q.reduce((v,k,i)=>v+k*ahead[i],0)
+ if(f<.1)continue
+ let x=Math.round((q.reduce((v,k,i)=>v+k*right[i],0)/f*cam.f/cam.aspect+1)*w/2),y=Math.round((1-q.reduce((v,k,i)=>v+k*up[i],0)/f*cam.f-cam.shift)*h/2)
+ if(x<0||y<0||x>=w||y>=h||z[y*w+x]!==-100)continue
+ for(let j=0;j<3;j++)data[(y*w+x)*4+j]+=190*mag+bright[j]
  }
  s.putImageData(image,0,0)
  ctx.drawImage(scratch,0,0,canvas.width,canvas.height)

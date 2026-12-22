@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart,cisternCenter} from './model.js?v=home4'
-import {compat} from './compat.js?v=home4'
-import {camera,interiorCamera,renderer} from './render.js?v=home4'
+import {lamps,slices,shiftPart,cisternCenter,graze} from './model.js?v=home5'
+import {compat} from './compat.js?v=home5'
+import {camera,interiorCamera,renderer} from './render.js?v=home5'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
@@ -40,7 +40,7 @@ const views={
  manger:[1.098,.52,.664,1.01,1.16,3.23,4.04],
  crowd:[.036,1.21,0,3.42,-.377,10.82,12.51],
  shepherds:[.972,.949,.184,.845,1.51,6.24,7.05],
- outside:[-.565,.388,-.12,2.42,.35,13.8,14.1],
+ outside:[-.565,.27,-.12,2.42,.35,13.8,14.1],
  center:[-.209,.795,-.05,.58,.91,6.6,7.5],
  work:[.493,.59,-2.52,.91,1.05,6.52,7.5],
  pen:[-.42,.819,2.43,.75,.79,6.73,7.7],
@@ -49,6 +49,9 @@ const views={
  loom:[.155,.23,0,3.89,-2.44,4.97,5.3],
  entry:[-.252,.286,.055,1.075,2.72,3.97,4.54]
 }
+// Field of view in radians. A wide lens outdoors brings the hills and sky into the frame.
+const lenses={plan:.16,overview:.92,outside:.92,entry:.8,wash:.7,roof:.75,ladder:.7,loom:.7,upper:.62,guest:.7,crowd:.55}
+for(let key in views)views[key].push(lenses[key]||.55)
 const info={
  oven:['Tabun oven','Lift the clay lid to see flatbread baking above the embers. This oven is inspired by a traditional Palestinian tabun. Its shape and location are illustrative.',null,null,'ovenLid'],
  hearth:['Cooking hearth','Open the pot to see the stew. Here a few stones support it above the coals. This scene imagines the middle room during the day, before the household clears a space to sleep.',null,null,'potLid'],
@@ -135,8 +138,26 @@ function lights(value){
  $('#night').setAttribute('aria-pressed',night)
  updateAction();draw();refreshClock()
 }
+// The animals run on a steady clock. Lamps and stew keep their slower flicker when no animals are in view.
+let herdTime=0,ticking=0,lastFrame=0,lastTick=0,pace=40,slow=0,still=false
+const alive=()=>present('flock')&&drawn.includes('flock')&&!software&&!still&&!reduced()
+function tick(now){
+ ticking=0
+ if(!alive())return refreshClock()
+ // Ease off on slow machines: aim to keep each frame under half of the interval.
+ const gap=now-lastTick;lastTick=now
+ if(gap<1000)pace=gap>90?Math.min(200,pace+12):Math.max(40,pace-1)
+ // Where drawing takes most of a second, leave the animals at rest so the controls respond.
+ slow=gap>400?slow+1:0
+ if(slow>4){still=true;return refreshClock()}
+ if(!document.hidden&&!busy&&!dirty&&!drag.size&&now-lastFrame>=pace-4){
+  lastFrame=now;herdTime=now*.001;graze(herdTime);draw()
+ }
+ ticking=requestAnimationFrame(tick)
+}
 function refreshClock(){
  clearInterval(timer)
+ if(alive()){if(!ticking)ticking=requestAnimationFrame(tick);return}
  if((night||opened.potLid&&chores)&&!software&&!reduced())timer=setInterval(()=>{if(!document.hidden&&!drag.size&&!dirty&&!busy)draw()},155)
 }
 let busy=false
@@ -166,16 +187,16 @@ function operate(key){
 // Test the actual projected triangles. A nearer wall blocks the selection.
 function pickPart(x,y){
  const m=cam.matrix,px=x/w*2-1,py=1-y/h*2
- let best=cam.eye?40:2,hit=null,pts=new Float32Array(9)
+ let best=140,hit=null,pts=new Float32Array(9)
  const keys=drawn.filter(k=>objects[k]||/^(lamp|fire)/.test(k))
- for(let key of [...keys,...drawn.filter(k=>!keys.includes(k)&&k!=='ground')]){
+ for(let key of [...keys,...drawn.filter(k=>!keys.includes(k)&&!['ground','landscape'].includes(k))]){
  if(!hit&&!keys.includes(key))break
  let a=slices[key]
  for(let i=0;i<a.length;i+=30){
  for(let l=0;l<3;l++){
  let j=i+l*10
  for(let d=0;d<3;d++)pts[l*3+d]=a[j]*m[d]+a[j+1]*m[d+4]+a[j+2]*m[d+8]+m[d+12]
- if(cam.eye){
+ {
   // Solve the hit in homogeneous coordinates so walls behind the eye cannot mask it.
   const w=pts[l*3+2]=a[j]*m[3]+a[j+1]*m[7]+a[j+2]*m[11]+m[15]
   pts[l*3]+=px*(1-w);pts[l*3+1]+=py*(1-w)
@@ -187,7 +208,7 @@ function pickPart(x,y){
  let u=((px-x0)*b2-(py-y0)*a2)/D,b=((py-y0)*a1-(px-x0)*b1)/D
  if(u<0||b<0||u+b>1)continue
  let depth=z0+u*(z1-z0)+b*(z2-z0)
- if(cam.eye&&depth<cam.near)continue
+ if(depth<cam.near)continue
  if(depth<best){
  best=depth;hit=objects[key]||(/^(lamp|fire)/.test(key)?'lamp'+key.at(-1):null)
  if(!hit)return null
@@ -310,14 +331,15 @@ function draw(moving=false){
  const wideScene=['overview','outside','upper','lower','crowd','guest'].includes(mode)
  const nightFrame=night&&wideScene&&!portrait
  if(nightFrame)size*=1.12
+ else if(['overview','outside'].includes(mode)&&!portrait)size*=1.09
  let cv=v.slice();cv[5]=size
  if(panel&&!portrait){
  let room=Math.min(.34,(notes.offsetWidth+24)/w)*size*aspect*.48
  cv[2]-=Math.cos(v[0])*room;cv[4]+=Math.sin(v[0])*room
  }
- cam=mode==='inside'?interiorCamera(v,aspect):camera(cv,aspect,40,portrait?(panel?-.156:.06):nightFrame?-.075:.014)
+ cam=mode==='inside'?interiorCamera(v,aspect):camera(cv,aspect,v[7],portrait?(panel?-.156:.06):['overview','outside'].includes(mode)?-.085:.014)
  let section=active()
- let pieces=['oven','ovenLid','ground','setting','olive','base','wash','gate','cistern','lid','lamp0','lamp1','lamp4']
+ let pieces=['oven','ovenLid','ground','landscape','setting','olive','base','wash','gate','cistern','lid','lamp0','lamp1','lamp4']
  if(['overview','outside','upper'].includes(section))pieces.push('joists','upper','bread','dome','lamp2','lamp3')
  if(['overview','outside'].includes(section))pieces.push('rafters')
  if(section=='outside')pieces.push('shell','door','hatchFrame','hatch')
@@ -331,7 +353,8 @@ function draw(moving=false){
  }
  if(night)for(let i=0;i<5;i++)if(switches[i]&&pieces.includes('lamp'+i))pieces.push('fire'+i)
  drawn=pieces
- render(cam,pieces,size,moving,{night,portrait,simmer:!reduced()&&opened.potLid?performance.now()*.001:0,compact:w<=990&&w>660,power:lamps.map((p,i)=>lightLevel(i)),pose:Object.values(poses).join(',')})
+ if(!ticking&&alive())refreshClock()
+ render(cam,pieces,size,moving,{night,portrait,simmer:!reduced()&&opened.potLid?performance.now()*.001:0,compact:w<=990&&w>660,power:lamps.map((p,i)=>lightLevel(i)),pose:Object.values(poses).join(','),herd:herdTime})
  place()
 }
 function resize(){
@@ -381,7 +404,7 @@ function zoom(r){
 function orbit(dx,dy){
  if(mode==='inside'){v[0]-=dx*.005;v[1]=Math.max(-.6,Math.min(1.34,v[1]+dy*.004));redraw();return}
  v[0]-=dx*.007;v[1]=Math.min(1.568,Math.max(.039,v[1]+dy*.006));redraw()}
-function pan(dx,dy){if(mode==='inside'){orbit(dx,dy);return}for(let i=0;i<3;i++)v[i+2]+=size/h*(-dx*cam.rows[0][i]*size*w/h/2+dy*cam.rows[1][i]*size/2);redraw()}
+function pan(dx,dy){if(mode==='inside'){orbit(dx,dy);return}for(let i=0;i<3;i++)v[i+2]+=size/h*(-dx*cam.rows[0][i]+dy*cam.rows[1][i]);redraw()}
 canvas.onpointerdown=e=>{down=!drag.size&&e.button===0?[e.clientX,e.clientY]:null;canvas.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY])}
 canvas.onpointerup=e=>{
  drag.delete(e.pointerId)
