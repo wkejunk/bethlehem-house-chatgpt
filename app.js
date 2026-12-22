@@ -50,7 +50,7 @@ const views={
  entry:[-.252,.286,.055,1.075,2.72,3.97,4.54]
 }
 // Field of view in radians. A wide lens outdoors brings the hills and sky into the frame.
-const lenses={plan:.16,overview:.92,outside:.92,entry:.8,wash:.7,roof:.75,ladder:.7,loom:.7,upper:.62,guest:.7,crowd:.55}
+const lenses={plan:.16,manger:.24,center:.4,overview:.92,outside:.92,entry:.8,wash:.7,roof:.75,ladder:.7,loom:.7,upper:.62,guest:.7,crowd:.55}
 for(let key in views)views[key].push(lenses[key]||.55)
 const info={
  oven:['Tabun oven','Lift the clay lid to see flatbread baking above the embers. This oven is inspired by a traditional Palestinian tabun. Its shape and location are illustrative.',null,null,'ovenLid'],
