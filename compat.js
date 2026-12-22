@@ -116,7 +116,7 @@ export function compat(canvas){
  // Distant slopes fade toward the horizon.
  const mist=night?haze.night:haze.day
  for(let i=0;i<z.length;i++)if(z[i]!==-100){
- const amount=.93*(1-Math.exp(-Math.max(0,cam.distance(-z[i])-26)/(night?150:190)))
+ const amount=.93*(1-Math.exp(-Math.max(0,cam.distance(-z[i])-Math.max(26,(cam.reach||0)+12))/(night?150:190)))
  if(amount>.01)for(let j=0;j<3;j++)data[i*4+j]+=(255*mist[j]-data[i*4+j])*amount
  }
  const [right,up,ahead]=cam.rows,bright=night?[36,44,62]:[0,0,0]

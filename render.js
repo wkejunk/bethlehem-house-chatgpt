@@ -69,6 +69,7 @@ in vec3 p,n,c;
 flat in int m;
 in float wear;
 uniform vec3 eye;
+uniform float haze;
 uniform sampler2DShadow shadow;
 uniform sampler2D noiseTex;
 uniform mat4 light;
@@ -267,7 +268,7 @@ void main(){
  }else color=vec4(albedo*radiance*(1.+tex),1.);
  color.rgb+=vec3(.86,.48,.13)*ring;
  // Distance softens the hills toward the colour of the horizon.
- float air=1.-exp(-max(0.,far-26.)/(night?150.:190.));
+ float air=1.-exp(-max(0.,far-haze)/(night?150.:190.));
  color.rgb=mix(color.rgb,night?HAZE_NIGHT:HAZE_DAY,air*.93);
  // Local ember light on the bread and the inner wall of the tabun.
  if(p.y<.43&&p.y>.18&&distance(p.xz,vec2(-2.285,.302))<.34){
@@ -441,6 +442,8 @@ export function renderer(canvas){
  scene.use(Math.round(w*scale),Math.round(h*scale))
  g.useProgram(main);mat(main,'cam',cam.matrix);mat(main,'light',sun.matrix);g.uniform3fv(attr(main,'sun'),sun.front)
  g.uniform1i(attr(main,'night'),night?1:0);g.uniform3fv(attr(main,'eye'),cam.eye)
+ // Long lenses stand far back. Start the haze beyond the house itself.
+ g.uniform1f(attr(main,'haze'),Math.max(26,(cam.reach||0)+12))
  g.uniform4fv(attr(main,'flames[0]'),lit.flat())
  g.uniform1f(attr(main,'simmer'),state.simmer||0)
  bind(main,'depths',points.z,2)
