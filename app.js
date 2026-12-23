@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow} from './model.js?v=home7'
-import {compat} from './compat.js?v=home7'
-import {camera,interiorCamera,renderer} from './render.js?v=home7'
+import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow} from './model.js?v=home8'
+import {compat} from './compat.js?v=home8'
+import {camera,interiorCamera,renderer} from './render.js?v=home8'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
@@ -77,7 +77,7 @@ const info={
  cistern:['Workroom cistern','Lift the stone cover to see the water below. A cistern here would keep water within reach of the hearth. The covered opening at the back of the workroom is an imagined detail of this house.',null,null,'lid'],
  oil:['Oil lamp','The meal and loom share one room in the video. A small clay lamp by the dishes shows how a single wick could illuminate the meal while the sleeping mats stayed dim. Try the night setting and switch off this lamp to see the difference.',null,null,'lamp2','2:20'],
  wash:['Water for washing feet','In this reconstruction, the large clay pot to the left of the entrance holds water for washing guests’ feet. A host could offer a traveler water here to rinse off the road dust before stepping inside.'],
- roof:['Flat roof and hatch','Open the wooden cover to look down the second ladder into the upper room. The video shows the ladder and ceiling from below. The flat roof, low wall around its edge, and hinged cover show one way the family could have reached the roof.',null,null,'hatch','4:24']
+ roof:['Flat roof and hatch','Open the wooden cover to look down the second ladder into the upper room. The video shows the ladder and ceiling from below. The flat roof, waist-high wall around its edge, and hinged cover show one way the family could have reached the roof.',null,null,'hatch','4:24']
 }
 const esv={glory:'the glory of the Lord shone around them, and they were filled with great fear.',shepherds:'And they went with haste and found Mary and Joseph, and the baby lying in a manger.',space:'because there was no place for them in the inn.',manger:'wrapped him in swaddling cloths and laid him in a manger',guest:'Where is the guest room, where I may eat the Passover with my disciples?'}
 const washPin=(offset=-.052)=>['Foot washing','wash',[-3.38,.51,3.71],-1,offset]
@@ -85,7 +85,7 @@ let labels={
  overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,1.52],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],washPin()],
  lower:[['Shepherds','shepherds',[-1.11,1.33,3.62],-1,.099],['Storeroom','store',[-.21,.58,-2.83],1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.015],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,1.49],1,.005],['Middle room','center',[.02,.14,1.86],1,.062],['Cistern','cistern',[cisternCenter[0],.52,cisternCenter[1]],-1,-.048],washPin(.013)],
  upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,1.6],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
- outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Roof hatch','roof',[-3.08,5.56,-.15],-1,-.061],washPin(.06)]
+ outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Roof hatch','roof',[-4,6.55,-.6],-1,-.061],washPin(.06)]
 }
 const actions={ovenLid:['Open oven','Close oven'],potLid:['Lift pot lid','Cover the stew'],door:['Open front door','Close front door'],hatch:['Open roof hatch','Close roof hatch'],lid:['Uncover cistern','Replace stone cover'],gate:['Open pen gate','Close pen gate'],dome:['Reveal bread','Cover bread']}
 const objects={oven:'ovenLid',ovenLid:'ovenLid',hearth:'potLid',potLid:'potLid',mill:'grinding',door:'door',wash:'wash',hatch:'hatch',hatchFrame:'hatch',cistern:'lid',lid:'lid',gate:'gate',dome:'dome',bread:'dome'}

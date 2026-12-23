@@ -415,9 +415,10 @@ for(let x of [-3.48,-2.68]){
 for(let x of [-3.2,-2.96])rod([x,5.69,-.292],[x,5.794,-.292],.022,'563621')
 rod([-3.235,5.79,-.292],[-2.925,5.79,-.292],.026,'98623b')
 group('shell')
+// A waist-high parapet keeps people from falling off the roof (Deuteronomy 22:8).
 for(let s of [-1,1]){
- wall(s*4,0,-3.75,2.743,5.45,.339,.39,true)
- wall(0,s<0?-3.55:2.54,-3.85,3.85,5.45,.347,.384)
+ wall(s*4,0,-3.75,2.743,5.45,1.18,.39,true)
+ wall(0,s<0?-3.55:2.54,-3.85,3.85,5.45,1.188,.384)
 }
 // Hill country around the house. The land dips into a valley before the terraced slopes rise.
 export const meadow=[-54,2.2,113]
