@@ -1,5 +1,5 @@
-import {skyAt,stars,haze} from './sky.js?v=home8'
-import {slices,lamps,embers,angelAt,spirits} from './model.js?v=home8'
+import {skyAt,stars,haze} from './sky.js?v=home9'
+import {slices,lamps,embers,angelAt,spirits} from './model.js?v=home9'
 // Depth-buffer renderer for devices without WebGL 2.
 export function compat(canvas){
  const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas'),s=scratch.getContext('2d')

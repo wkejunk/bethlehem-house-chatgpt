@@ -1,5 +1,5 @@
-import {skyShader,haze} from './sky.js?v=home8'
-import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits} from './model.js?v=home8'
+import {skyShader,haze} from './sky.js?v=home9'
+import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits} from './model.js?v=home9'
 function basis(az,el){
  const a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  return {right:[b,0,-a],up:[-a*c,d,-b*c],front:[a*d,c,b*d]}

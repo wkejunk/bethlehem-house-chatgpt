@@ -828,24 +828,27 @@ function face(y,z,skin,hair,scarf,male,tilt,child,hero,key=0,look='down'){
  }
 }
 // A relaxed hand with a palm, four fingers and a thumb. A closed hand wraps an upright staff.
-function hand(H,from,skin,j,grip,hero){
+// "back" is the way the back of the hand faces. The thumb follows from it: with the palms down,
+// both thumbs point toward the middle of the body.
+function hand(H,from,skin,j,grip,hero,back=Y){
  const fine=hero?2:1,sides=hero?7:5
  if(grip){
-  oval(H[0],H[1],H[2]-.012,.027,.042,.024,skin,hero?14:9,14)
+  // The palm lies along the outer side of the staff. Fingers close around the front, the thumb around the back.
+  oval(H[0]+j*.017,H[1]-.002,H[2]-.016,.023,.043,.030,skin,hero?14:9,14)
   for(let i=0;i<4;i++){
-   let h=H[1]+.030-.0195*i,arc=[-1.9,-.9,.2,1.3].map(a=>[H[0]+j*.031*sin(a),h,H[2]+.029*cos(a),.0098])
+   let h=H[1]+.030-.0195*i,arc=[-1.9,-.9,.2,1.3,2.2].map(a=>[H[0]+j*.031*sin(a),h,H[2]+.029*cos(a),.0098])
    tube(arc,skin,{n:sides,parts:fine,mat:14})
   }
-  tube([[H[0]-j*.022,H[1]+.022,H[2]-.012,.011],[H[0]-j*.027,H[1]+.044,H[2]+.010,.0105],[H[0]-j*.010,H[1]+.052,H[2]+.030,.008]],skin,{n:8,parts:2,mat:14})
+  tube([[H[0]+j*.012,H[1]+.024,H[2]-.034,.0135],[H[0]-j*.018,H[1]+.040,H[2]-.027,.0115],[H[0]-j*.031,H[1]+.047,H[2]-.002,.0100],[H[0]-j*.020,H[1]+.049,H[2]+.024,.0070]],skin,{n:8,parts:2,mat:14})
   return
  }
- const d=unit(sub(H,from)),s=unit(cross(d,Y)),u=cross(s,d),at=(a,b,c)=>add(add(add(H,mul(d,a)),mul(s,b)),mul(u,c))
+ const d=unit(sub(H,from)),s=unit(cross(d,back)),u=cross(s,d),at=(a,b,c)=>add(add(add(H,mul(d,a)),mul(s,b)),mul(u,c))
  for(let q of [-1,0,1])tube([[...at(-.026,q*.010,0),.021],[...at(.012,q*.0135,.002),.0175],[...at(.044,q*.0145,-.001),.0125]],skin,{n:sides+1,parts:fine,mat:14})
  for(let i=0;i<4;i++){
   let b=(i-1.5)*.0135,l=[.046,.056,.053,.040][i]
   tube([[...at(.038,b,0),.0092],[...at(.038+l*.5,b*1.08,-.004),.0083],[...at(.038+l*.85,b*1.05,-.016),.0074],[...at(.038+l,b,-.027),.0045]],skin,{n:sides,parts:fine,mat:14})
  }
- tube([[...at(-.008,-j*.020,-.002),.0115],[...at(.022,-j*.036,-.006),.0098],[...at(.046,-j*.036,-.015),.0060]],skin,{n:7,parts:2,mat:14})
+ tube([[...at(-.012,j*.018,-.002),.0135],[...at(.016,j*.038,-.004),.0112],[...at(.036,j*.047,-.008),.0096],[...at(.054,j*.048,-.013),.0062]],skin,{n:7,parts:2,mat:14})
 }
 // A lamb lying across the shepherd's forearms, with its legs tucked under it.
 function cradledLamb(){
@@ -915,12 +918,16 @@ function person(x,y,z,yaw,s,pose,robe,shawl,scarf,male,skinIndex,hero=false,staf
  if(grip){E=[j*.315,shoulder-.235,.126];H=[j*.351,shoulder-.091,.368]}
  // One arm lifted against the brightness.
  if(pose==='shield'&&j===staffSide){E=[j*.335,shoulder-.050,.205];H=[j*.150,shoulder+.325,.270]}
+ // Palms rest downward on the lap, turn in toward the body when standing, and turn up under the lamb.
+ let back=stand?[j*.85,.45,.25]:pose==='lamb'?[0,-1,0]:Y
+ if(pose==='shield'&&j===staffSide)back=[0,.2,-1]
  let cuff=lerp3(E,H,.50),drop=[0,-.022,0]
+ const wrist=grip?add(H,[j*.017,-.014,-.036]):H
  oval(P[0]*.93,P[1]+.004,P[2],.090,.082,.096,robe,hero?18:12,4)
  tube([[...lerp3(P,E,.02),.086],[...lerp3(P,E,.35),.084],[...lerp3(P,E,.75),.077],[...E,.076],[...add(lerp3(E,cuff,.55),mul(drop,.6)),.078],[...add(cuff,drop),.082]],robe,{n:hero?22:13,parts:hero?4:3,fold:.26,key:key+j*2})
  tube([[...add(cuff,mul(drop,1.02)),.081],[...add(lerp3(E,cuff,.7),drop),.060],[...lerp3(E,cuff,.5),.02]],tint(robe,.42),{n:hero?22:13,parts:1})
- tube([[...lerp3(E,cuff,.7),.040],[...lerp3(cuff,H,.45),.033],[...lerp3(cuff,H,.88),.0245],[...H,.022]],skin,{n:hero?14:10,parts:2,mat:14})
- hand(H,cuff,skin,j,grip,hero)
+ tube([[...lerp3(E,cuff,.7),.040],[...lerp3(cuff,wrist,.45),.033],[...lerp3(cuff,wrist,.88),.0245],[...wrist,.022]],skin,{n:hero?14:10,parts:2,mat:14})
+ hand(H,cuff,skin,j,grip,hero,back)
  let b=shoulder
  if(mary){
   // The blue mantle falls to either side of her lap.
