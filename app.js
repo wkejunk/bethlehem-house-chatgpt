@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart,cisternCenter,graze} from './model.js?v=home5'
-import {compat} from './compat.js?v=home5'
-import {camera,interiorCamera,renderer} from './render.js?v=home5'
+import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow} from './model.js?v=home6'
+import {compat} from './compat.js?v=home6'
+import {camera,interiorCamera,renderer} from './render.js?v=home6'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
@@ -47,12 +47,16 @@ const views={
  store:[.15,1.363,0,1,-2.52,6.65,10.55],
  ladder:[.529,.224,-2.59,2.1,2.01,6.54,7.3],
  loom:[.155,.23,0,3.89,-2.44,4.97,5.3],
- entry:[-.252,.286,.055,1.075,2.72,3.97,4.54]
+ entry:[-.252,.286,.055,1.075,2.72,3.97,4.54],
+ fields:[-.40,.055,meadow[0]+.9,meadow[1]+2.15,meadow[2]-1.6,6.6,9.2],
+ watch:[2.55,.06,meadow[0]-.1,meadow[1]+1.05,meadow[2]+.1,3.1,4.8]
 }
 // Field of view in radians. A wide lens outdoors brings the hills and sky into the frame.
-const lenses={plan:.16,manger:.24,center:.4,overview:.92,outside:.92,entry:.8,wash:.7,roof:.75,ladder:.7,loom:.7,upper:.62,guest:.7,crowd:.55}
+const lenses={plan:.16,fields:.78,watch:.6,manger:.24,center:.4,overview:.92,outside:.92,entry:.8,wash:.7,roof:.75,ladder:.7,loom:.7,upper:.62,guest:.7,crowd:.55}
 for(let key in views)views[key].push(lenses[key]||.55)
 const info={
+ fields:['Shepherds in the field','Luke places the shepherds in the same region, keeping watch over their flock at night. The house stands across the valley beneath the star. The angel and the company with him are shown only as white light. The fire, the flock and the number of shepherds are imagined details.','Luke 2:9','glory','glory'],
+ watch:['The shepherds look up','These are the five shepherds who later stand at the house, each in the same clothes.','Luke 2:9','glory','glory'],
  oven:['Tabun oven','Lift the clay lid to see flatbread baking above the embers. This oven is inspired by a traditional Palestinian tabun. Its shape and location are illustrative.',null,null,'ovenLid'],
  hearth:['Cooking hearth','Open the pot to see the stew. Here a few stones support it above the coals. This scene imagines the middle room during the day, before the household clears a space to sleep.',null,null,'potLid'],
  grinding:['Mortar and quern','The round mortar stands on three feet. A pestle crushes food inside it. At the saddle quern, a handstone rubs grain against the curved lower stone to grind flour.'],
@@ -75,7 +79,7 @@ const info={
  wash:['Water for washing feet','In this reconstruction, the large clay pot to the left of the entrance holds water for washing guests’ feet. A host could offer a traveler water here to rinse off the road dust before stepping inside.'],
  roof:['Flat roof and hatch','Open the wooden cover to look down the second ladder into the upper room. The video shows the ladder and ceiling from below. The flat roof, low wall around its edge, and hinged cover show one way the family could have reached the roof.',null,null,'hatch','4:24']
 }
-const esv={shepherds:'And they went with haste and found Mary and Joseph, and the baby lying in a manger.',space:'because there was no place for them in the inn.',manger:'wrapped him in swaddling cloths and laid him in a manger',guest:'Where is the guest room, where I may eat the Passover with my disciples?'}
+const esv={glory:'the glory of the Lord shone around them, and they were filled with great fear.',shepherds:'And they went with haste and found Mary and Joseph, and the baby lying in a manger.',space:'because there was no place for them in the inn.',manger:'wrapped him in swaddling cloths and laid him in a manger',guest:'Where is the guest room, where I may eat the Passover with my disciples?'}
 const washPin=(offset=-.052)=>['Foot washing','wash',[-3.38,.51,3.71],-1,offset]
 let labels={
  overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,1.52],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],washPin()],
@@ -88,6 +92,9 @@ const objects={oven:'ovenLid',ovenLid:'ovenLid',hearth:'potLid',potLid:'potLid',
 const poses=Object.fromEntries(Object.keys(actions).map(key=>[key,0]))
 const opened=Object.fromEntries(Object.keys(actions).map(key=>[key,false]))
 const switches=[true,true,true,true,true]
+// The field scene. Set angel and host from 0 to 1. Set leaving to show the shepherds on their way, with walk in seconds.
+const field={angel:0,host:0,leaving:false,walk:0}
+const afield=()=>mode==='fields'||mode==='watch'
 let populated=true,night=false,drawn=[],down=null,timer,noticeTime,software=false
 function lightLevel(i){
  let t=performance.now()*.001+i*12.31
@@ -102,7 +109,8 @@ function updateAction(){
  }
  button.hidden=!key
  if(!key)return
- button.textContent=key.startsWith('lamp')?(night&&switches[+key.at(-1)]?'Extinguish lamp':'Light lamp'):actions[key][Number(opened[key])]
+ button.textContent=key.startsWith('lamp')?(night&&switches[+key.at(-1)]?'Extinguish lamp':'Light lamp'):actions[key]?.[Number(opened[key])]
+ if(key==='glory')button.textContent=field.host>.5?'Return to the quiet night':field.angel>.5?'Fill the sky with light':'Show the light'
  button.onclick=()=>operate(key)
 }
 function describe(key){
@@ -140,7 +148,7 @@ function lights(value){
 }
 // The animals run on a steady clock. Lamps and stew keep their slower flicker when no animals are in view.
 let herdTime=0,ticking=0,lastFrame=0,lastTick=0,pace=40,slow=0,still=false
-const alive=()=>present('flock')&&drawn.includes('flock')&&!software&&!still&&!reduced()
+const alive=()=>(afield()||present('flock')&&drawn.includes('flock'))&&!software&&!still&&!reduced()
 function tick(now){
  ticking=0
  if(!alive())return refreshClock()
@@ -151,7 +159,7 @@ function tick(now){
  slow=gap>400?slow+1:0
  if(slow>4){still=true;return refreshClock()}
  if(!document.hidden&&!busy&&!dirty&&!drag.size&&now-lastFrame>=pace-4){
-  lastFrame=now;herdTime=now*.001;graze(herdTime);draw()
+  lastFrame=now;herdTime=now*.001;graze(herdTime,[afield()?'fold':'flock']);draw()
  }
  ticking=requestAnimationFrame(tick)
 }
@@ -161,7 +169,22 @@ function refreshClock(){
  if((night||opened.potLid&&chores)&&!software&&!reduced())timer=setInterval(()=>{if(!document.hidden&&!drag.size&&!dirty&&!busy)draw()},155)
 }
 let busy=false
+// Bring the figures of light in one step at a time.
+let dawn=0
+function shine(){
+ const from=[field.angel,field.host],to=field.host>.5?[0,0]:field.angel>.5?[1,1]:[1,0],begin=performance.now(),turn=++dawn
+ function step(now){
+  if(turn!==dawn)return
+  let k=reduced()?1:Math.min(1,(now-begin)/2200),t=k*k*(3-2*k)
+  field.angel=from[0]+(to[0]-from[0])*t;field.host=from[1]+(to[1]-from[1])*t
+  if(k===1)updateAction()
+  draw()
+  if(k<1)requestAnimationFrame(step)
+ }
+ requestAnimationFrame(step)
+}
 function operate(key){
+ if(key==='glory'){shine();return}
  if(key==='grinding'){change(key);return}
  if(key==='wash'){change('wash');return}
  if(key.startsWith('lamp')){
@@ -186,10 +209,11 @@ function operate(key){
 }
 // Test the actual projected triangles. A nearer wall blocks the selection.
 function pickPart(x,y){
+ if(afield())return null
  const m=cam.matrix,px=x/w*2-1,py=1-y/h*2
  let best=140,hit=null,pts=new Float32Array(9)
  const keys=drawn.filter(k=>objects[k]||/^(lamp|fire)/.test(k))
- for(let key of [...keys,...drawn.filter(k=>!keys.includes(k)&&!['ground','landscape'].includes(k))]){
+ for(let key of [...keys,...drawn.filter(k=>!keys.includes(k)&&!['ground','landscape','pasture','angel','host'].includes(k))]){
  if(!hit&&!keys.includes(key))break
  let a=slices[key]
  for(let i=0;i<a.length;i+=30){
@@ -218,7 +242,7 @@ function pickPart(x,y){
  return hit
 }
 let mode='overview',v=views.overview.slice(),render,show=true,dirty=0,anim=0,delay,w,h,cam,size,start,drag=new Map()
-const active=()=>['plan','inside','oven','hearth','grinding','center','work','pen','store','lower','cistern','shepherds'].includes(mode)?'lower':['loom','eating','sleeping','oil','guest','crowd'].includes(mode)?'upper':['entry','roof','wash'].includes(mode)?'outside':mode==='ladder'?'overview':mode
+const active=()=>['plan','inside','oven','hearth','grinding','center','work','pen','store','lower','cistern','shepherds'].includes(mode)?'lower':['loom','eating','sleeping','oil','guest','crowd'].includes(mode)?'upper':['entry','roof','wash'].includes(mode)?'outside':mode==='ladder'?'overview':afield()?'fields':mode
 // Keep user choices when the main switch hides the people and animals.
 let chores=false
 const cast={family:true,lodgers:true,shepherds:true,flock:true,baker:false,attendant:false}
@@ -345,16 +369,25 @@ function draw(moving=false){
  if(section=='outside')pieces.push('shell','door','hatchFrame','hatch')
  if(mode!=='manger'&&mode!=='pen')pieces.push('rightWall')
  if(mode==='inside')pieces.push('joists','upper')
+ if(!afield()){
  if(chores)pieces.push('hearth','potLid','mill')
  else pieces.push('mat')
- if(populated){
+ }else{
+ openField()
+ // Across the valley only the outside of the house can be seen.
+ pieces=['ground','landscape','setting','olive','base','rightWall','upper','rafters','shell','door','hatchFrame','hatch','lamp0','lamp1','lamp2','lamp3','lamp4','pasture','camp','campfire','fold',field.leaving?'departing':'watchers']
+ if(field.angel>0)pieces.push('angel')
+ if(field.host>0)pieces.push('host')
+ if(field.leaving)stride(field.walk)
+ }
+ if(populated&&!afield()){
  for(let key of ['family','flock','shepherds','attendant','baker'])if(present(key))pieces.push(key)
  if(present('lodgers')&&pieces.includes('upper')&&mode!=='inside')pieces.push('lodgers')
  }
  if(night)for(let i=0;i<5;i++)if(switches[i]&&pieces.includes('lamp'+i))pieces.push('fire'+i)
  drawn=pieces
  if(!ticking&&alive())refreshClock()
- render(cam,pieces,size,moving,{night,portrait,simmer:!reduced()&&opened.potLid?performance.now()*.001:0,compact:w<=990&&w>660,power:lamps.map((p,i)=>lightLevel(i)),pose:Object.values(poses).join(','),herd:herdTime})
+ render(cam,pieces,size,moving,{night,portrait,simmer:!reduced()&&opened.potLid?performance.now()*.001:0,compact:w<=990&&w>660,power:lamps.map((p,i)=>lightLevel(i)),pose:Object.values(poses).join(','),herd:herdTime+(afield()?'/'+field.leaving+field.walk:''),clock:herdTime,field:afield()?{angel:field.angel,host:field.host,fire:reduced()?1:1+.07*Math.sin(herdTime*9.1)+.05*Math.sin(herdTime*23+1)}:null})
  place()
 }
 function resize(){
@@ -363,9 +396,13 @@ function resize(){
  draw()
 }
 function change(key){
+ const wasInside=mode==='inside'
  cancelAnimationFrame(anim);clearTimeout(delay)
- const jump=mode==='inside'||key==='inside'
+ const wasAfield=afield()
  mode=key
+ // The pasture lies across the valley, so cut there instead of flying.
+ const jump=wasInside||key==='inside'||wasAfield!==afield()
+ if(afield()&&!wasAfield&&!night){night=true;switches.fill(true);document.body.classList.add('night');$('#night').setAttribute('aria-pressed',true)}
  if(workViews.includes(key))chores=true
  if(homeViews.includes(key))chores=false
  if(key==='shepherds'){cast.shepherds=true;populated=true}
@@ -487,7 +524,7 @@ function followSceneLink(){
  if(window.location?.hash==='#night')lights(true)
  else if(window.location?.hash==='#day')lights(false)
  else if(window.location?.hash==='#cistern')change('cistern')
- else if(['#plan','#inside','#oven','#hearth','#grinding','#shepherds','#work','#pen','#eating','#lower'].includes(window.location?.hash))change(window.location.hash.slice(1))
+ else if(['#plan','#inside','#oven','#hearth','#grinding','#shepherds','#work','#pen','#eating','#lower','#fields','#watch'].includes(window.location?.hash))change(window.location.hash.slice(1))
  else if(window.location?.hash==='#door')change('entry')
  else if(window.location?.hash==='#manger')change('manger')
  else if(window.location?.hash==='#roof'){lights(false);change('roof')}

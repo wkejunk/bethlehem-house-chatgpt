@@ -1,5 +1,5 @@
-import {skyAt,stars,haze} from './sky.js?v=home5'
-import {slices,lamps} from './model.js?v=home5'
+import {skyAt,stars,haze} from './sky.js?v=home6'
+import {slices,lamps,embers,angelAt,spirits} from './model.js?v=home6'
 // Depth-buffer renderer for devices without WebGL 2.
 export function compat(canvas){
  const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas'),s=scratch.getContext('2d')
@@ -30,7 +30,9 @@ export function compat(canvas){
   }
   return n
  }
+ const field=state.field,radiant=k=>k==='angel'||k==='host'
  for(let key of visible){
+ if(radiant(key))continue
  let a=slices[key]
  for(let i=0;i<a.length;i+=30){
  for(let l=0;l<3;l++){
@@ -104,6 +106,15 @@ export function compat(canvas){
  }
  }
  }
+ // In the pasture, the fire and the bright figures light the scene by distance.
+ if(field)for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x
+  if(z[i]===-100)continue
+  const d=cam.distance(-z[i]),dx=(2*x/w-1)*cam.aspect/cam.f,dy=(1-2*y/h-cam.shift)/cam.f,p=cam.eye.map((v,k)=>v+d*(cam.rows[2][k]+dx*cam.rows[0][k]+dy*cam.rows[1][k]))
+  const from=(q,k)=>{let l=q.map((v,j)=>v-p[j]),r=Math.hypot(...l);return k*Math.max(.1,(l[0]*normals[4*i]+l[1]*normals[4*i+1]+l[2]*normals[4*i+2])/r)/(r*r)}
+  const warm=1+14*from(embers,field.fire),pale=140*from(angelAt.map((v,k)=>v+(k===1)*1.1),field.angel)/6+3*field.host
+  for(let j=0;j<3;j++)data[i*4+j]*=Math.min(9,1+(warm-1)*[1,.55,.25][j]+pale)
+ }
  if(!moving)for(let i=0;i<z.length;i++){
  let oc=0
  for(let j=1;j<19;j*=2){
@@ -137,5 +148,12 @@ export function compat(canvas){
  }
  s.putImageData(image,0,0)
  ctx.drawImage(scratch,0,0,canvas.width,canvas.height)
+ if(field)for(let k of ['angel','host'])if(field[k]>0)for(let [x,y,z,s] of spirits[k]){
+  const [a,b]=cam.project([x,y+.9*s,z]),[,top]=cam.project([x,y+1.8*s,z])
+  if(a===4)continue
+  const r=(top-b)*canvas.height/2,glow=ctx.createRadialGradient(0,0,0,0,0,1)
+  glow.addColorStop(0,'#fff');glow.addColorStop(.35,'#f4f8ffcc');glow.addColorStop(1,'#dfe9ff00')
+  ctx.save();ctx.globalAlpha=field[k];ctx.translate((a+1)*canvas.width/2,(1-b)*canvas.height/2);ctx.scale(r*.62,r*1.45);ctx.fillStyle=glow;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
  }
 }

@@ -1,5 +1,5 @@
-import {skyShader,haze} from './sky.js?v=home5'
-import {slices,lamps,movable,dot,add,mul,sub} from './model.js?v=home5'
+import {skyShader,haze} from './sky.js?v=home6'
+import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits} from './model.js?v=home6'
 function basis(az,el){
  const a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  return {right:[b,0,-a],up:[-a*c,d,-b*c],front:[a*d,c,b*d]}
@@ -30,6 +30,9 @@ export function camera([az,el,x,y,z,size],aspect,lens=.5,shift=0){
 export function interiorCamera([az,el,x,y,z],aspect){
  return perspective([x,y,z],basis(az,el),Math.min(1.56,1.75*aspect),aspect,.12,700)
 }
+// The shepherds' field is lit from the place where the bright figure stands.
+const toAngel=sub(angelAt,meadow),angelLight=parallel([Math.atan2(toAngel[0],toAngel[2]),.36,...meadow,25],40)
+const crowd=add(meadow,[toAngel[0]*2.1,8,toAngel[2]*2.1])
 const vert=`#version 300 es
 layout(location=0) in vec3 pos;
 layout(location=1) in vec3 normal;
@@ -78,6 +81,8 @@ uniform bool night;
 uniform sampler2DShadow depths;
 uniform vec4 flames[5];
 uniform float simmer;
+uniform vec4 fireside,radiance1,radiance2;
+uniform bool field;
 float exposed(vec3 v,int row){
  vec3 a=abs(v);
  int axis=a.x>a.y&&a.x>a.z?0:(a.y>a.z?2:4);
@@ -182,8 +187,9 @@ void main(){
  tex=surfaceNoise(t*vec2(2,112))*.34+k*.47+fine*.27;
  }
  if(m==3)tex=rough*.53+surfaceNoise(u*vec2(3,130))*.124;
- if(m==4)tex=rough*.68+surfaceNoise(v*vec2(4,155))*.23+surfaceNoise(v*vec2(129,3))*.18;
+ if(m==4)tex=rough*.55+surfaceNoise(v*vec2(4,155))*.11+surfaceNoise(v*vec2(129,3))*.09;
  if(m==5)tex=mottling*.8+rough*.85;
+ if(m==14)tex=rough*.05+mottling*.10;
  vec3 albedo=c;
  float height=0.;
  bool clay=m==1||m==13;
@@ -234,7 +240,7 @@ void main(){
   tex=mottling*1.1+rough*.75*(1.-smoothstep(20.,70.,far));
   tex+=surfaceNoise(p.xz*.23)*.30+surfaceNoise(p.xz*.9)*.13;
   float steps=(p.y+surfaceNoise(p.xz*.037)*7.+surfaceNoise(p.xz*.13)*2.)/2.3,band=fract(steps),edge=max(fwidth(steps),.02);
-  float reach=smoothstep(55.,95.,length(p.xz))*smoothstep(-.09,.07,surfaceNoise(p.xz*.029+13.))*(1.-smoothstep(.35,.8,edge))*smoothstep(.012,.06,slope);
+  float reach=smoothstep(55.,95.,length(p.xz))*smoothstep(45.,95.,far)*smoothstep(-.09,.07,surfaceNoise(p.xz*.029+13.))*(1.-smoothstep(.35,.8,edge))*smoothstep(.012,.06,slope);
   float riser=smoothstep(0.,edge+.02,band)*(1.-smoothstep(.15,.15+edge*1.5,band));
   albedo=mix(albedo,vec3(.45,.39,.30)*(1.+surfaceNoise(vec2(p.x+p.z,p.y*2.))*.5),riser*reach*.62);
   albedo=mix(albedo,albedo*1.13,smoothstep(.5,.95,band)*reach);
@@ -244,36 +250,72 @@ void main(){
  float a=max(dot(norm,sun),0.);
  float shadowVal=shade(norm);
  float sky=norm.y*.5+.5;
+ // Light softens as it passes through skin.
+ if(m==14)a=max(0.,(dot(norm,sun)+.28)/1.28);
  vec3 ambient=mix(vec3(.41,.30,.225),vec3(.77,.746,.737),sky);
  float lightness=(m==7?.59+a*.47:a);
  vec3 radiance=ambient+vec3(.448,.395,.312)*shadowVal*lightness;
  if(m==7)tex*=.35;
  if(night){
- vec3 base=vec3(.205,.268,.405)*(.62+.38*sky+.48*shadowVal*a);
+ vec3 base=vec3(.205,.268,.405)*(.62+.38*sky+(field?.55:.48*shadowVal*a));
  vec3 bounce=vec3(0.);
  for(int i=0;i<5;i++){
  if(flames[i].w==0.)continue;
  vec3 d=flames[i].xyz-p;
  float r2=dot(d,d);
  if(r2>30.)continue;
- float diff=max(0.,dot(norm,normalize(d)));
+ float diff=dot(norm,normalize(d));
+ diff=m==14?max(0.,(diff+.28)/1.28):max(0.,diff);
  float lit=exposed(-d+norm*.012,i);
  float power=flames[i].w*(.09+lit*(.22+diff*1.03))/(.39+r2);
  bounce+=vec3(1.69,.94,.365)*power*(1.-smoothstep(12.,30.,r2));
  }
+ if(!field&&p.y<2.6&&length(p-vec3(1.,.9,1.4))<1.6){
+  // Lamplight thrown back by the stone brings out the faces bent over the manger.
+  vec3 d=vec3(1.75,1.35,2.05)-p;
+  bounce+=vec3(1.5,.92,.46)*(flames[0].w+flames[1].w)*.105*(.25+max(0.,dot(norm,normalize(d))))/(.35+dot(d,d));
+ }
+ vec3 white=vec3(0.);
+ if(field){
+  vec3 d=fireside.xyz-p;
+  float r2=dot(d,d),diff=dot(norm,normalize(d));
+  diff=m==14?max(0.,(diff+.28)/1.28):max(0.,diff);
+  bounce+=vec3(1.69,.80,.27)*fireside.w*(.10+diff)*3.1/(.9+r2)*(1.-smoothstep(40.,90.,r2));
+  // The bright figure casts shadows. The company behind it gives a broad, softer light.
+  d=radiance1.xyz-p;r2=dot(d,d);diff=dot(norm,normalize(d));
+  diff=m==14?max(0.,(diff+.2)/1.2):max(0.,diff);
+  white+=vec3(.94,.97,1.)*radiance1.w*(.10+.90*diff*shadowVal)*30./(12.+r2);
+  d=radiance2.xyz-p;r2=dot(d,d);diff=max(0.,dot(norm,normalize(d)));
+  white+=vec3(.90,.95,1.)*radiance2.w*(.12+.62*diff)*190./(150.+r2);
+ }
  vec3 value=albedo*(1.+tex);
  vec3 warm=1.1*(1.-exp(-bounce*value*1.16));
- color=vec4(min(vec3(1.),value*base+warm),1.);
+ color=vec4(min(vec3(1.),value*base+warm+1.12*(1.-exp(-white*value*1.25))),1.);
  if(m==9)color=vec4(1.,.92,.55,1.);
  }else color=vec4(albedo*radiance*(1.+tex),1.);
  color.rgb+=vec3(.86,.48,.13)*ring;
  // Distance softens the hills toward the colour of the horizon.
- float air=1.-exp(-max(0.,far-haze)/(night?150.:190.));
+ float air=1.-exp(-max(0.,far-haze)/(field?330.:night?150.:190.));
  color.rgb=mix(color.rgb,night?HAZE_NIGHT:HAZE_DAY,air*.93);
  // Local ember light on the bread and the inner wall of the tabun.
  if(p.y<.43&&p.y>.18&&distance(p.xz,vec2(-2.285,.302))<.34){
   color.rgb+=vec3(.48,.24,.075)*c*(1.-smoothstep(.24,.43,p.y));
  }
+}`
+// Pure light: dense at the heart, dissolving toward the outline.
+const spirit=`#version 300 es
+precision highp float;
+precision highp int;
+in vec3 p,n,c;
+flat in int m;
+in float wear;
+uniform vec3 eye;
+uniform float power,clock;
+out vec4 color;
+void main(){
+ float face=abs(dot(normalize(n),normalize(eye-p)));
+ float shimmer=.94+.06*sin(p.y*7.-clock*2.1+sin(p.x*5.+clock));
+ color=vec4(vec3(.98,.99,1.)*power*shimmer*(.03+.60*pow(face,2.3))*smoothstep(.0,.42,wear),0.);
 }`
 const screen=`#version 300 es
 out vec2 uv;
@@ -290,7 +332,9 @@ uniform vec3 right,up,ahead;
 uniform vec3 lens;
 uniform float reach;
 uniform vec2 span,depthAB;
-uniform vec4 glow[5];
+uniform vec4 glow[6];
+uniform vec4 halo[13],haloBase[13];
+uniform int halos;
 in vec2 uv;
 out vec4 result;
 ${skyShader}
@@ -333,15 +377,25 @@ void main(){
  c*=1.-vec3(.84,.92,1.)*min(.62,oc*.091);
  c+=.014*(rng-.5);
  c*=1.016-.077*dot(uv-.5,uv-.5);
- for(int i=0;i<5;i++){
+ for(int i=0;i<6;i++){
  if(glow[i].w==0.)continue;
  vec2 center=glow[i].xy;
- float dist=length((uv-center)*span);
+ float dist=length((uv-center)*span)*(reach>0.?clamp(-glow[i].z/reach,.5,4.):1.);
  if(dist>.88||any(greaterThan(abs(center-.5),vec2(.5))))continue;
  float visible=1.-smoothstep(.08,.19,ht(center)-glow[i].z);
  float g=exp(-dist*7.4)*.57+exp(-dist*32.)*1.8;
  c+=vec3(1.,.56,.168)*g*visible*glow[i].w;
  }
+ // A soft bloom follows the upright line of each bright figure.
+ vec3 shine=vec3(0.);
+ for(int i=0;i<halos;i++){
+  if(halo[i].w<=0.||halo[i].z<=0.)continue;
+  vec2 a=haloBase[i].xy,b=halo[i].xy,s=span*halo[i].z/max(.01,reach);
+  vec2 q=(uv-a)*s,l=(b-a)*s;
+  float d=length(q-l*clamp(dot(q,l)/max(1e-5,dot(l,l)),0.,1.));
+  shine+=vec3(.90,.95,1.)*halo[i].w*(.85*exp(-d*d*20.)+.42*exp(-d*3.0)+.085*exp(-d*.6));
+ }
+ c=1.-(1.-min(c,vec3(1.)))*exp(-shine*1.35);
  result=vec4(c,1.);
 }`
 export function renderer(canvas){
@@ -359,13 +413,15 @@ export function renderer(canvas){
  }
  const main=prog(vert,frag),sunProg=prog(vert,casting),post=prog(screen,finish)
  const attr=(pr,key)=>g.getUniformLocation(pr,key),mat=(pr,key,value)=>g.uniformMatrix4fv(attr(pr,key),false,value)
+ const spiritProg=prog(vert,spirit)
  const candleProg=prog(radial,'#version 300 es\nprecision highp float;void main(){}')
  const vaos={},buffers={}
- for(let [k,data] of Object.entries(slices)){
- const vao=vaos[k]=g.createVertexArray();g.bindVertexArray(vao)
+ function load(k){
+ const data=slices[k],vao=vaos[k]=g.createVertexArray();g.bindVertexArray(vao)
  let buffer=buffers[k]=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buffer);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW)
  for(let i=0;i<4;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,i==3?1:3,g.FLOAT,false,40,12*i)}
  }
+ for(let k of Object.keys(slices))load(k)
  g.bindVertexArray(null)
  const T=g.TEXTURE_2D,F=g.FRAMEBUFFER
  function texture(linear=false,wrap=false){
@@ -402,26 +458,28 @@ export function renderer(canvas){
  g.activeTexture(g.TEXTURE0+i);g.bindTexture(T,t);g.uniform1i(attr(pr,k),i)
  }
  function draw(visible){
- for(let k of visible){g.bindVertexArray(vaos[k]);g.drawArrays(g.TRIANGLES,0,slices[k].length/10)}
+ for(let k of visible){if(!vaos[k])load(k);g.bindVertexArray(vaos[k]);g.drawArrays(g.TRIANGLES,0,slices[k].length/10)}
  g.bindVertexArray(null)
  }
  points.use(6,5)
  return function render(cam,visible,size,moving,state={}){
- const {night=false,power=[],pose='',herd=''}=state
+ const {night=false,power=[],pose='',herd='',field=null,clock=0}=state
  let lit=lamps.map((p,i)=>[...p,night&&visible.includes('fire'+i)?power[i]:0])
  let lightUV=lit.map(([x,y,z,k])=>{let [a,b,d]=cam.project([x,y,z]);return [(a+1)/2,(b+1)/2,-cam.distance(d),k]})
- for(let key of [...Object.keys(movable),'flock']){
+ for(let key of [...Object.keys(movable),...['flock','fold','departing'].filter(k=>visible.includes(k))]){
+ if(!buffers[key])load(key)
  g.bindBuffer(g.ARRAY_BUFFER,buffers[key])
  g.bufferSubData(g.ARRAY_BUFFER,0,slices[key])
  }
- let solid=visible.filter(k=>k!=='ground'&&k!=='landscape'&&!k.startsWith('fire'))
- let stamp=solid.join()+pose,cast=stamp+herd
+ let solid=visible.filter(k=>k!=='ground'&&k!=='landscape'&&!k.startsWith('fire')&&!['pasture','campfire','angel','host'].includes(k))
+ const lamp=field?angelLight:sun,casters=field?solid.filter(k=>['camp','watchers','departing','fold'].includes(k)):solid
+ let stamp=solid.join()+pose,cast=stamp+herd+!!field
  let w=canvas.width,h=canvas.height,scale=moving?.76:Math.min(1.5,2650/Math.max(w,h))
  g.clearColor(0,0,0,0)
  g.enable(g.DEPTH_TEST)
  if(cast!==prev){
- atlas.use(2048,2048);g.useProgram(sunProg);mat(sunProg,'cam',sun.matrix)
- draw(solid);prev=cast
+ atlas.use(2048,2048);g.useProgram(sunProg);mat(sunProg,'cam',lamp.matrix)
+ draw(casters);prev=cast
  }
  if(night&&geometry!==stamp){
  const res=256
@@ -434,27 +492,48 @@ export function renderer(canvas){
  g.viewport(side*res,i*res,res,res)
  g.uniform1i(attr(candleProg,'face'),side)
  // The animals move all the time, so they receive lamplight without casting it.
- draw(solid.filter(k=>k!='olive'&&k!='setting'&&k!='flock'))
+ draw(solid.filter(k=>k!='olive'&&!['setting','flock','camp','watchers','departing','fold'].includes(k)))
  }
  }
  geometry=stamp
  }
  scene.use(Math.round(w*scale),Math.round(h*scale))
- g.useProgram(main);mat(main,'cam',cam.matrix);mat(main,'light',sun.matrix);g.uniform3fv(attr(main,'sun'),sun.front)
+ g.useProgram(main);mat(main,'cam',cam.matrix);mat(main,'light',lamp.matrix);g.uniform3fv(attr(main,'sun'),sun.front)
  g.uniform1i(attr(main,'night'),night?1:0);g.uniform3fv(attr(main,'eye'),cam.eye)
  // Long lenses stand far back. Start the haze beyond the house itself.
  g.uniform1f(attr(main,'haze'),Math.max(26,(cam.reach||0)+12))
  g.uniform4fv(attr(main,'flames[0]'),lit.flat())
  g.uniform1f(attr(main,'simmer'),state.simmer||0)
+ g.uniform1i(attr(main,'field'),field?1:0)
+ if(field){
+  g.uniform4f(attr(main,'fireside'),...embers,field.fire)
+  g.uniform4f(attr(main,'radiance1'),angelAt[0],angelAt[1]+1.1,angelAt[2],field.angel)
+  g.uniform4f(attr(main,'radiance2'),...crowd,field.host)
+ }
  bind(main,'depths',points.z,2)
- bind(main,'shadow',atlas.z,0);bind(main,'noiseTex',noise,1);draw(visible)
+ bind(main,'shadow',atlas.z,0);bind(main,'noiseTex',noise,1);draw(visible.filter(k=>k!=='angel'&&k!=='host'))
+ if(field&&field.angel+field.host>0){
+ g.useProgram(spiritProg);mat(spiritProg,'cam',cam.matrix);g.uniform3fv(attr(spiritProg,'eye'),cam.eye);g.uniform1f(attr(spiritProg,'clock'),clock)
+ g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.depthMask(false)
+ for(let k of ['angel','host'])if(field[k]>0){g.uniform1f(attr(spiritProg,'power'),field[k]);draw([k])}
+ g.depthMask(true);g.disable(g.BLEND)
+ }
  g.disable(g.DEPTH_TEST);g.bindFramebuffer(F,null);g.viewport(0,0,w,h)
  g.useProgram(post);bind(post,'pic',scene.c,0);bind(post,'depth',scene.z,1)
  g.uniform1i(attr(post,'night'),night?1:0)
  for(let [i,k] of ['right','up','ahead'].entries())g.uniform3fv(attr(post,k),cam.rows[i])
  g.uniform3f(attr(post,'lens'),cam.aspect/cam.f,1/cam.f,cam.shift)
  g.uniform1f(attr(post,'reach'),cam.reach||0)
- g.uniform4fv(attr(post,'glow[0]'),lightUV.flat())
+ // Fire and figures of light glow through the lens.
+ const onScreen=(q,k)=>{let [a,b,d]=cam.project(q);return [(a+1)/2,(b+1)/2,a===4&&b===4?0:cam.distance(d),k]}
+ const blaze=onScreen(embers,field?.fire||0);blaze[2]*=-1;if(!blaze[2])blaze[3]=0
+ g.uniform4fv(attr(post,'glow[0]'),[...lightUV.flat(),...blaze])
+ const shining=field?['angel','host'].flatMap(k=>field[k]>0?spirits[k].map(q=>[...q,field[k]]):[]):[]
+ g.uniform1i(attr(post,'halos'),shining.length)
+ if(shining.length){
+ g.uniform4fv(attr(post,'halo[0]'),shining.flatMap(([x,y,z,s,k])=>onScreen([x,y+1.55*s,z],k)))
+ g.uniform4fv(attr(post,'haloBase[0]'),shining.flatMap(([x,y,z,s,k])=>onScreen([x,y+.35*s,z],k)))
+ }
  g.uniform2f(attr(post,'depthAB'),cam.A,cam.B)
  g.uniform2f(attr(post,'span'),size*w/h,size)
  g.drawArrays(g.TRIANGLES,0,3)

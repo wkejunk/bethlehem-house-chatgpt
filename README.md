@@ -13,6 +13,8 @@ Open **Explore** to select a room, change the arrangement of the middle bay, or 
 - **Nativity** places the sleeping mat beside the trough. [Walk inside](https://wkejunk.github.io/bethlehem-house-chatgpt/#inside) and scroll or use the zoom buttons to move along the passage. Drag to look around.
 - Reveal the fourteen guests upstairs, the Holy Family, the shepherds or the flock separately. The baker and attendant are optional.
 
+- **Shepherds’ field** crosses the valley to the pasture at night. Select **Show the light** to bring in one figure of white light, then again to fill the sky. [Shepherds look up](https://wkejunk.github.io/bethlehem-house-chatgpt/#watch) shows their faces.
+
 ## Controls
 
 - Drag to rotate, scroll or pinch to zoom, and Shift-drag to pan.
@@ -29,5 +31,7 @@ Open **Explore** to select a room, change the arrangement of the middle bay, or 
 Serve this folder using `python3 -m http.server 8000` and visit `http://localhost:8000/`. The site uses browser-native modules, WebGL 2 and a software rendering fallback. No dependencies or build step are required.
 
 GitHub Pages serves the root of the main branch. The weathering of the walls and timber follows the look of the Israelite house replica at the Harvard Semitic Museum. The hills are illustrative.
+
+To film the pasture frame by frame, set `mode` to `fields` or `watch` in `app.js` and set `field.angel` and `field.host` from 0 to 1. `field.leaving` shows the shepherds setting out, with `field.walk` in seconds. The pasture is modelled the first time it is shown.
 
 The model, landscape and animal movement are in `model.js`, the sky in `sky.js`, the renderers in `render.js` and `compat.js`, and the controls and room notes in `app.js`.
