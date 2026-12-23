@@ -1,5 +1,5 @@
-import {skyShader,haze} from './sky.js?v=home6'
-import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits} from './model.js?v=home6'
+import {skyShader,haze} from './sky.js?v=home7'
+import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits} from './model.js?v=home7'
 function basis(az,el){
  const a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  return {right:[b,0,-a],up:[-a*c,d,-b*c],front:[a*d,c,b*d]}
@@ -270,10 +270,12 @@ void main(){
  float power=flames[i].w*(.09+lit*(.22+diff*1.03))/(.39+r2);
  bounce+=vec3(1.69,.94,.365)*power*(1.-smoothstep(12.,30.,r2));
  }
- if(!field&&p.y<2.6&&length(p-vec3(1.,.9,1.4))<1.6){
-  // Lamplight thrown back by the stone brings out the faces bent over the manger.
+ // Lamplight thrown back by the stone brings out the faces bent over the manger.
+ // It fades with distance and stays indoors, so it leaves no edge on the front wall.
+ float glow=field||p.y>2.6?0.:(1.-smoothstep(.9,1.6,length(p-vec3(1.,.9,1.4))))*(1.-smoothstep(2.15,2.45,p.z));
+ if(glow>0.){
   vec3 d=vec3(1.75,1.35,2.05)-p;
-  bounce+=vec3(1.5,.92,.46)*(flames[0].w+flames[1].w)*.105*(.25+max(0.,dot(norm,normalize(d))))/(.35+dot(d,d));
+  bounce+=glow*vec3(1.5,.92,.46)*(flames[0].w+flames[1].w)*.105*(.25+max(0.,dot(norm,normalize(d))))/(.35+dot(d,d));
  }
  vec3 white=vec3(0.);
  if(field){
