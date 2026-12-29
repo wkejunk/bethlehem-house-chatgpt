@@ -28,7 +28,7 @@ Open **Explore** to select a room, change the arrangement of the middle bay, or 
 
 ## Ceiling heights
 
-This branch tests lower ceilings. `lower` and `upper` at the top of `model.js` set each storey's clear height as a share of the original (1 restores it).
+The ceilings are about 2.1 m on the ground floor and 2 m upstairs. `lower` and `upper` at the top of `model.js` set each storey's clear height as a share of an earlier, taller version (1 restores it).
 
 ## Run locally
 
