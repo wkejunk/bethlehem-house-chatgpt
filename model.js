@@ -254,13 +254,22 @@ for(let s of [-1,1])for(let z of [-1.47,.44,2.46])pillar(s*1.32,0,z,2.38-fall1)
 for(let z of [-.52,1.47])courses(-1.32,0,z-.8,z+.8,0,.42,.34,2,true)
 courses(1.32,0,-1.55,2.49,0,.405,.433,2,true)
 function trough(z,full){
- let x=1.32
- block(x,.393,z,.652,.105,1.615,'b99b72',.027)
- for(let s of [-1,1]){
- block(x+s*.273,.461,z,.111,.263,1.618,'e2c89e',.027)
- block(x,.456,z+s*.751,.465,.266,.116,'d7bc96',.025)
+ const x=1.32,rows=[]
+ // One limestone block, hollowed by hand: up the outside, over the worn rim and down into the basin.
+ for(let [y,a,b,r] of [[.393,.300,.780,.05],[.406,.322,.802,.055],[.45,.327,.807,.055],[.50,.328,.808,.055],[.55,.328,.808,.055],[.60,.327,.807,.055],[.65,.326,.806,.055],[.69,.324,.804,.055],
+  [.711,.317,.797,.055],[.722,.302,.782,.055],[.725,.278,.758,.06],[.721,.252,.732,.065],[.707,.234,.714,.07],[.67,.224,.703,.075],[.62,.215,.692,.08],[.57,.203,.678,.09],[.535,.186,.658,.10],[.514,.155,.62,.10],[.506,.10,.54,.08],[.505,.04,.44,.03],[.505,.001,.36,.0005]]){
+  const ring=[]
+  // Walk round a rectangle with rounded corners.
+  for(let [sx,sz,turn,n] of [[1,1,0,8],[-1,1,1,22],[-1,-1,2,8],[1,-1,3,22]]){
+   for(let i=0;i<6;i++){let q=(turn+i/5)*pi/2;ring.push([sx*(a-r)+r*cos(q),y,sz*(b-r)+r*sin(q)])}
+   const from=ring.at(-1),to=turn%2?[from[0],y,-sz*(b-r)]:[-sx*(a-r),y,from[2]]
+   for(let i=1;i<n;i++)ring.push(mix3(from,to,i/n))
+  }
+  // Tool marks and wear, without disturbing the seeded sequence.
+  rows.push(ring.map(([u,h,w])=>[0,1,2].map(k=>[x+u,h,z+w][k]+(noise(u*6+k*19,h*6,(z+w)*6)-.5)*[.016,.016,.014][k]+(noise(u*21+k*7,h*21,(z+w)*21)-.5)*.007)))
  }
- box(x,.5,z,.443,.014,1.407,'80603c',5)
+ sheet(rows,([u,h,w])=>mul(code('e4d5b8'),(.86+.24*noise(u*5,h*5,w*5))*(1-.22*smooth(.68,.52,h)*(Math.abs(u-x)<.23&&Math.abs(w-z)<.71))),0,true)
+ for(let i=0;i<120;i++)rand()
  if(full)for(let i=0;i<135;i++){
  let p=[x+rr(-.154,.154),rr(.544,.643),z+rr(-.61,.61)]
  rod(p,add(p,[rr(-.085,.085),rr(-.07,.076),rr(-.2,.2)]),.007,pick(['e0b351','fae3a0','b18039']),3,.003,4)
