@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow} from './model.js?v=home9'
-import {compat} from './compat.js?v=home9'
-import {camera,interiorCamera,renderer} from './render.js?v=home9'
+import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home10'
+import {compat} from './compat.js?v=home10'
+import {camera,interiorCamera,renderer} from './render.js?v=home10'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
@@ -53,6 +53,8 @@ const views={
 }
 // Field of view in radians. A wide lens outdoors brings the hills and sky into the frame.
 const lenses={plan:.16,fields:.78,watch:.6,manger:.24,center:.4,overview:.92,outside:.92,entry:.8,wash:.7,roof:.75,ladder:.7,loom:.7,upper:.62,guest:.7,crowd:.55}
+// The views and labels are written for the original heights.
+for(let key in views)if(key!=='fields'&&key!=='watch')views[key][3]=level(views[key][3])
 for(let key in views)views[key].push(lenses[key]||.55)
 const info={
  fields:['Shepherds in the field','Luke places the shepherds in the same region, keeping watch over their flock at night. The house stands across the valley beneath the star. The angel and the company with him are shown only as white light. The fire, the flock and the number of shepherds are imagined details.','Luke 2:9','glory','glory'],
@@ -87,6 +89,7 @@ let labels={
  upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,1.6],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
  outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Roof hatch','roof',[-4,6.55,-.6],-1,-.061],washPin(.06)]
 }
+for(let list of Object.values(labels))for(let pin of list)pin[2][1]=level(pin[2][1])
 const actions={ovenLid:['Open oven','Close oven'],potLid:['Lift pot lid','Cover the stew'],door:['Open front door','Close front door'],hatch:['Open roof hatch','Close roof hatch'],lid:['Uncover cistern','Replace stone cover'],gate:['Open pen gate','Close pen gate'],dome:['Reveal bread','Cover bread']}
 const objects={oven:'ovenLid',ovenLid:'ovenLid',hearth:'potLid',potLid:'potLid',mill:'grinding',door:'door',wash:'wash',hatch:'hatch',hatchFrame:'hatch',cistern:'lid',lid:'lid',gate:'gate',dome:'dome',bread:'dome'}
 const poses=Object.fromEntries(Object.keys(actions).map(key=>[key,0]))

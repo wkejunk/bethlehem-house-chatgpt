@@ -1,5 +1,5 @@
-import {skyAt,stars,haze} from './sky.js?v=home9'
-import {slices,lamps,embers,angelAt,spirits} from './model.js?v=home9'
+import {skyAt,stars,haze} from './sky.js?v=home10'
+import {slices,lamps,embers,angelAt,spirits,U} from './model.js?v=home10'
 // Depth-buffer renderer for devices without WebGL 2.
 export function compat(canvas){
  const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas'),s=scratch.getContext('2d')
@@ -93,7 +93,7 @@ export function compat(canvas){
  if(l[7]&&d1*d1+d2*d2<.64){
  let d=Math.sqrt(d1*d1+d2*d2);halo+=l[3]*(.55*Math.exp(-7.4*d)+1.6*Math.exp(-32*d))
  }
- if((py>2.68)!=(l[1]>2.68)||Math.abs(px)>4.23&&Math.abs(l[0])<3.8||pz<-1.8&&l[1]<2.68)continue
+ if((py>(U-.16))!=(l[1]>(U-.16))||Math.abs(px)>4.23&&Math.abs(l[0])<3.8||pz<-1.8&&l[1]<(U-.16))continue
  if(visible.includes('shell')&&(pz>2.65)!=(l[2]>2.65)&&Math.abs(px)>.65)continue
  let a=l[0]-px,b=l[1]-py,c=l[2]-pz,dd=a*a+b*b+c*c
  if(dd>25)continue

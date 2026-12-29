@@ -26,6 +26,10 @@ Open **Explore** to select a room, change the arrangement of the middle bay, or 
 - In Exterior, click the [front door](https://wkejunk.github.io/bethlehem-house-chatgpt/#door) or its Open and Close button. Use the [manger view](https://wkejunk.github.io/bethlehem-house-chatgpt/#manger) for a closer look at Mary and the child.
 - In Exterior, choose [Roof hatch](https://wkejunk.github.io/bethlehem-house-chatgpt/#roof) to look down the ladder. Click the wooden hatch or use the button to open and close it. Select Foot washing to inspect the courtyard pot.
 
+## Ceiling heights
+
+This branch tests lower ceilings. `lower` and `upper` at the top of `model.js` set each storey's clear height as a share of the original (1 restores it).
+
 ## Run locally
 
 Serve this folder using `python3 -m http.server 8000` and visit `http://localhost:8000/`. The site uses browser-native modules, WebGL 2 and a software rendering fallback. No dependencies or build step are required.
