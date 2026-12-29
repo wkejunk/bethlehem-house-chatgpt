@@ -1,5 +1,5 @@
-import {skyShader,haze} from './sky.js?v=home9'
-import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits} from './model.js?v=home9'
+import {skyShader,haze} from './sky.js?v=home13'
+import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits,U,drop} from './model.js?v=home13'
 function basis(az,el){
  const a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  return {right:[b,0,-a],up:[-a*c,d,-b*c],front:[a*d,c,b*d]}
@@ -101,6 +101,7 @@ float exposed(vec3 v,int row){
  return val*.25;
 }
 out vec4 color;
+const float FLOOR=${U.toFixed(4)};
 const vec3 HAZE_DAY=vec3(${glsl(haze.day)}),HAZE_NIGHT=vec3(${glsl(haze.night)});
 // Smooth interpolation keeps the relief free of facets when the camera is close.
 float surfaceNoise(vec2 u){
@@ -136,14 +137,14 @@ float soot(vec3 q){
  float s=0.;
  for(int i=0;i<4;i++){
   vec3 d=q-flames[i].xyz;
-  if((q.y>2.8)!=(flames[i].y>2.8))continue;
+  if((q.y>FLOOR-.04)!=(flames[i].y>FLOOR-.04))continue;
   s+=.50*exp(-dot(d.xz,d.xz)*1.7)*smoothstep(.08,.75,d.y);
  }
- if(q.y<2.76){
+ if(q.y<FLOOR-.08){
   vec2 wallward=(q.xz-vec2(-3.78,.32))/vec2(.55,.62);
-  s+=.72*exp(-dot(wallward,wallward))*smoothstep(.35,1.15,q.y)*(1.-.35*smoothstep(1.7,2.7,q.y));
+  s+=.72*exp(-dot(wallward,wallward))*smoothstep(.35,1.15,q.y)*(1.-.35*smoothstep(FLOOR-1.14,FLOOR-.14,q.y));
   vec2 above=q.xz-vec2(-.43,.46);
-  s+=.6*exp(-dot(above,above)*.8)*smoothstep(1.7,2.5,q.y);
+  s+=.6*exp(-dot(above,above)*.8)*smoothstep(FLOOR-1.14,FLOOR-.34,q.y);
  }
  return min(s,.8);
 }
@@ -229,10 +230,10 @@ void main(){
  if(m==4)albedo*=1.-.13*smoothstep(.0,.25,surfaceNoise(v*2.7));
  if(clay||m==0||m==2){
   // Dust and trodden dirt gather near each floor.
-  float floorAt=p.y>2.86&&abs(p.x)<3.95&&p.z>-3.6&&p.z<2.55?2.92:0.;
+  float floorAt=p.y>FLOOR+.02&&abs(p.x)<3.95&&p.z>-3.6&&p.z<2.55?FLOOR+.08:0.;
   albedo*=mix(vec3(1.),vec3(.70,.62,.52),.55*(1.-smoothstep(0.,.42,p.y-floorAt+surfaceNoise(u*5.)*.25))*step(abs(norm.y),.7));
  }
- if(m!=6&&m!=7&&m!=9&&m!=12&&p.y<5.35&&length(p.xz)<6.)albedo*=mix(vec3(1.),vec3(.20,.165,.14),soot(p)*(.75+surfaceNoise(v*3.)*.9));
+ if(m!=6&&m!=7&&m!=9&&m!=12&&p.y<${(5.35-drop).toFixed(3)}&&length(p.xz)<6.)albedo*=mix(vec3(1.),vec3(.20,.165,.14),soot(p)*(.75+surfaceNoise(v*3.)*.9));
  float far=length(p-eye);
  if(m==12){
   // Bare earth close by. Farther out, low stone walls hold up the terraces.
@@ -245,6 +246,13 @@ void main(){
   albedo=mix(albedo,vec3(.45,.39,.30)*(1.+surfaceNoise(vec2(p.x+p.z,p.y*2.))*.5),riser*reach*.62);
   albedo=mix(albedo,albedo*1.13,smoothstep(.5,.95,band)*reach);
   height=(surfaceNoise(p.xz*3.1)*.09+surfaceNoise(p.xz*13.)*.024)*(1.-smoothstep(12.,45.,far));
+ }
+ if(m==8&&norm.y>.7){
+  // Still water: faint ripples, and more sky the flatter you look across it.
+  norm=relief(norm,(surfaceNoise(p.xz*9.)+.5*surfaceNoise(p.xz*21.+7.))*.012);
+  float glance=pow(1.-max(0.,dot(normalize(eye-p),norm)),2.5);
+  albedo=mix(albedo,vec3(.80,.86,.88),.07+.65*glance);
+  tex*=.25;
  }
  if(height!=0.)norm=relief(norm,height*(1.-smoothstep(16.,40.,far)));
  float a=max(dot(norm,sun),0.);
@@ -272,7 +280,7 @@ void main(){
  }
  // Lamplight thrown back by the stone brings out the faces bent over the manger.
  // It fades with distance and stays indoors, so it leaves no edge on the front wall.
- float glow=field||p.y>2.6?0.:(1.-smoothstep(.9,1.6,length(p-vec3(1.,.9,1.4))))*(1.-smoothstep(2.15,2.45,p.z));
+ float glow=field||p.y>FLOOR-.24?0.:(1.-smoothstep(.9,1.6,length(p-vec3(1.,.9,1.4))))*(1.-smoothstep(2.15,2.45,p.z));
  if(glow>0.){
   vec3 d=vec3(1.75,1.35,2.05)-p;
   bounce+=glow*vec3(1.5,.92,.46)*(flames[0].w+flames[1].w)*.105*(.25+max(0.,dot(norm,normalize(d))))/(.35+dot(d,d));
