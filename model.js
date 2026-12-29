@@ -290,7 +290,8 @@ for(let i=0;i<680;i++){
  rod(p,add(p,[rr(-.112,.119),rr(-.015,.055),rr(-.177,.177)]),.006,pick(['edcc82','c69546','a07436','d0ad5e']),3,.008,3)
 }
 basket(3.23,0,-.91,.38);pot(2.96,0,1.7,.19,2)
-ladder(-3.11,0,2.264,3.39,.207,fall1)
+// The ladder leans on the timber edge at the back of the opening above it.
+ladder(-3.11,0,2.264,3.39,(2.264-1.164)/(U+.06),fall1)
 for(let [x,z,h,k] of [[-2.02,2.11,.67,0],[-1.85,2.64,.394,1],[-.94,2.79,.46,1],[-3.46,.11,.56,3],[-.79,-1.19,.575,1],[.74,-1.187,.33,1],[3.49,3.53,.67,0],[3.026,3.71,.41,1]])pot(x,0,z,h,k)
 group('wash')
 pot(-3.38,0,3.71,.58,3)
@@ -336,7 +337,9 @@ rug(0,U,.162,2.23,2.64,'a2432c','452c2b',1)
 for(let [x,z,c] of [[2.31,1.25,'536874'],[3.32,-1.51,'a44b34'],[2.052,-1.48,'b98a4e'],[-2.99,-1.65,'8b4935']])bed(x,U,z,c)
 for(let [x,z,h,k] of [[-1.84,1.82,.626,0],[-2.2,2.17,.39,1],[3.328,1.94,.59,1],[-.68,.19,.438,1],[.29,.37,.165,2],[.61,-.42,.286,1],[-.36,-.43,.217,3],[.07,-.22,.116,2],[1.03,-2.81,.59,0]])pot(x,U+(Math.abs(z)<1?.04:0),z,h,k)
 basket(-1.89,U,.735,.301);basket(3.26,U,.562,.318)
-ladder(-3.17,U,-.043,2.58,.324,fall2)
+// The upper ladder rests on the hatch frame and stops just short of the closed cover.
+const climb=5.527-drop-U
+ladder(-3.17,U,-.043,2.58,.98/climb,2.58-climb)
 // Warp-weighted loom and hanging fabrics
 for(let x of [-.832,.832])rod([x,U,-2.618],[x,U+2.131*upper,-3.08],.056,wood())
 for(let y of [.95,2.028])rod([-.976,U+y*upper,-2.683-y*.22],[.994,U+y*upper,-2.683-y*.22],.061,wood())
