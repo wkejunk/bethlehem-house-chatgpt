@@ -268,14 +268,73 @@ function trough(z,full){
   // Tool marks and wear, without disturbing the seeded sequence.
   rows.push(ring.map(([u,h,w])=>[0,1,2].map(k=>[x+u,h,z+w][k]+(noise(u*6+k*19,h*6,(z+w)*6)-.5)*[.016,.016,.014][k]+(noise(u*21+k*7,h*21,(z+w)*21)-.5)*.007)))
  }
- sheet(rows,([u,h,w])=>mul(code('e4d5b8'),(.86+.24*noise(u*5,h*5,w*5))*(1-.22*smooth(.68,.52,h)*(Math.abs(u-x)<.23&&Math.abs(w-z)<.71))),0,true)
+ sheet(rows,([u,h,w])=>mul(code('e4d5b8'),(.86+.24*noise(u*5,h*5,w*5))*(1-.22*smooth(.68,.52,h)*(Math.abs(u-x)<.23&&Math.abs(w-z)<.71))*(full||Math.abs(u-x)>.245||Math.abs(w-z)>.725?1:1-.3*smooth(.695,.668,h))),0,true)
  for(let i=0;i<120;i++)rand()
  if(full)for(let i=0;i<135;i++){
  let p=[x+rr(-.154,.154),rr(.544,.643),z+rr(-.61,.61)]
  rod(p,add(p,[rr(-.085,.085),rr(-.07,.076),rr(-.2,.2)]),.007,pick(['e0b351','fae3a0','b18039']),3,.003,4)
  }
 }
+// A nearly level sheet cannot tell its top from its underside, so turn its normals to the sky.
+function upturned(rows,color,mat){
+ const first=out.length
+ sheet(rows,color,mat,true)
+ for(let i=first;i<out.length;i+=10){
+  if(out[i+4]<0)for(let j=3;j<6;j++)out[i+j]*=-1
+  // The middle point has no slope of its own.
+  if(out[i+4]<.5){out[i+3]=out[i+5]=0;out[i+4]=1}
+ }
+}
+// A deep bed of straw. It dips under the child, banks up around the cloth and spills over the rim.
+function strawBed(x,z){
+ const kept=seed;seed=52711
+ const straw=['e0b351','f3d886','b18039','d9ae58','c69546','ecc76e']
+ const height=(u,w)=>{
+  const e=Math.hypot(u/.19,(w-.04)/.37)
+  return .612+.115*smooth(.82,1.4,e)+.045*(noise(u*13+3,w*13)-.5)*smooth(.7,1.1,e)
+ }
+ const rows=[]
+ for(let i=0;i<=16;i++){
+  const t=i/16
+  rows.push(Array.from({length:72},(_,j)=>{
+   const a=j*tau/72,k=(Math.abs(cos(a))**9+Math.abs(sin(a))**9)**(-1/9),u=.236*t*k*cos(a),w=.712*t*k*sin(a)
+   return [x+u,height(u,w)-.012,z+w]
+  }))
+ }
+ upturned(rows,([u,h,w])=>mul(code('c0914a'),.55+.75*noise(u*45,w*14)),3)
+ for(let i=0;i<1150;i++){
+  const u=rr(-.222,.222),w=rr(-.69,.69),a=rand()<.5?rr(-.5,.5):rr(0,pi),l=rr(.05,.15)
+  const end=k=>{
+   const U1=Math.max(-.27,Math.min(.27,u+k*l*sin(a))),W1=Math.max(-.74,Math.min(.74,w+k*l*cos(a)))
+   // Strands stay below the cloth where the child lies.
+   const free=smooth(.95,1.3,Math.hypot(U1/.19,(W1-.04)/.37)),over=Math.abs(U1)>.225||Math.abs(W1)>.70
+   return [x+U1,Math.max(over?.735:0,height(U1,W1)+rr(-.004,.006)+free*rr(0,.035)),z+W1]
+  }
+  rod(end(-1),end(1),rr(.0028,.0045),pick(straw),3,.0025,4)
+ }
+ // Loose ends hang over the sides.
+ for(let i=0;i<120;i++){
+  const s=rand()<.5?-1:1,w=rr(-.70,.70),d=rr(-.09,.09),h=rr(.733,.752),c=pick(straw)
+  const p=[x+s*rr(.17,.22),h,z+w],q=[x+s*rr(.31,.335),h+rr(-.006,.006),z+w+d],e=[x+s*rr(.345,.385),h-rr(.03,.12),z+w+d*1.4]
+  rod(p,q,.0035,c,3,.0035,4);rod(q,e,.0035,c,3,.0022,4)
+ }
+ seed=kept
+}
+// Drinking water stands a hand's breadth deep. Its edge meets the stone all the way round.
+function water(x,z,y=.655){
+ const rows=[]
+ for(let i=0;i<=8;i++)rows.push(Array.from({length:64},(_,j)=>{
+  const a=j*tau/64,t=i/8,k=(Math.abs(cos(a))**7+Math.abs(sin(a))**7)**(-1/7)
+  return [x+.238*t*k*cos(a),y,z+.718*t*k*sin(a)]
+ }))
+ upturned(rows,([u,,w])=>{
+  // Shallower, paler water shows the stone near the sides.
+  const e=Math.max(Math.abs(u-x)/.23,Math.abs(w-z)/.71)
+  return [mix(.20,.40,smooth(.55,1,e)),mix(.28,.42,smooth(.55,1,e)),mix(.28,.36,smooth(.55,1,e))]
+ },8)
+}
 trough(1.452,true);trough(-.516,false)
+strawBed(1.32,1.452);water(1.32,-.516)
 group('gate')
 // Pen gate lashed with rushes
 for(let i=0;i<16;i++){

@@ -1,5 +1,5 @@
-import {skyShader,haze} from './sky.js?v=home12'
-import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits,U,drop} from './model.js?v=home12'
+import {skyShader,haze} from './sky.js?v=home13'
+import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits,U,drop} from './model.js?v=home13'
 function basis(az,el){
  const a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  return {right:[b,0,-a],up:[-a*c,d,-b*c],front:[a*d,c,b*d]}
@@ -246,6 +246,13 @@ void main(){
   albedo=mix(albedo,vec3(.45,.39,.30)*(1.+surfaceNoise(vec2(p.x+p.z,p.y*2.))*.5),riser*reach*.62);
   albedo=mix(albedo,albedo*1.13,smoothstep(.5,.95,band)*reach);
   height=(surfaceNoise(p.xz*3.1)*.09+surfaceNoise(p.xz*13.)*.024)*(1.-smoothstep(12.,45.,far));
+ }
+ if(m==8&&norm.y>.7){
+  // Still water: faint ripples, and more sky the flatter you look across it.
+  norm=relief(norm,(surfaceNoise(p.xz*9.)+.5*surfaceNoise(p.xz*21.+7.))*.012);
+  float glance=pow(1.-max(0.,dot(normalize(eye-p),norm)),2.5);
+  albedo=mix(albedo,vec3(.80,.86,.88),.07+.65*glance);
+  tex*=.25;
  }
  if(height!=0.)norm=relief(norm,height*(1.-smoothstep(16.,40.,far)));
  float a=max(dot(norm,sun),0.);

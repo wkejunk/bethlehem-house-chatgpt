@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home12'
-import {compat} from './compat.js?v=home12'
-import {camera,interiorCamera,renderer} from './render.js?v=home12'
+import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home13'
+import {compat} from './compat.js?v=home13'
+import {camera,interiorCamera,renderer} from './render.js?v=home13'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
