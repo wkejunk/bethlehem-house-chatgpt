@@ -1075,9 +1075,9 @@ figure(1.316,.704,bays[0]+.018,0,1,()=>{
 })
 group('shepherds')
 person(-.53,.003,1.42,1.964,1.028,'lamb','a88557','654432',null,true,3,true)
-person(-1.158,.002,3.62,2.407,.998,'staff','8e7656','514538','bc9b70',true,5,true)
-// Leave the threshold and the outward swing of the front door clear.
-person(1.525,.002,3.68,-2.08,.921,'staff','88533c','493932','d8bf91',true,1,true,1)
+person(-.98,.002,1.98,2.09,.998,'staff','8e7656','514538','bc9b70',true,5,true)
+// Two more stand on either side of the way in, clear of the doorway.
+person(.94,.002,1.96,2.85,.921,'staff','88533c','493932','d8bf91',true,1,true,1)
 // The two at the back hold their crooks on opposite sides of the aisle.
 person(-.27,.002,-1.38,.54,1.016,'staff','637879','543d2d','c39760',true,4,true)
 person(.40,.002,-1.05,.362,.927,'staff','b48a5d','674033',null,true,2,true,1)

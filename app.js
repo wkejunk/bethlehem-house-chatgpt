@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home14'
-import {compat} from './compat.js?v=home14'
-import {camera,interiorCamera,renderer} from './render.js?v=home14'
+import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home15'
+import {compat} from './compat.js?v=home15'
+import {camera,interiorCamera,renderer} from './render.js?v=home15'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
@@ -69,7 +69,7 @@ const info={
  crowd:['How many could fit?','The 14 people upstairs illustrate a group of 10 adults and 4 children. The room measures about 7.6 × 5.7 m inside. Allowing 15 m² for the ladder, posts, loom, household goods, and paths leaves about 28 m². At roughly 1.75–2.25 m² per sleeper, that suggests 12–16 people. A couple needing space for a birth could run out of suitable room sooner.','Luke 2:7','space'],
  manger:['The manger','At 3:52, LeFebvre points to troughs built into the divider between stone pillars. Animals could eat from one side while someone in the middle room reached over the other. Here Mary and Joseph kneel beside the swaddled Jesus.','Luke 2:7','manger',null,'3:52'],
  center:['Middle room','From the entrance you can look straight through to the storeroom. LeFebvre places Mary and Joseph in this passage, between the workroom and the pen. The mat beside the trough shows why Mary would have been able to reach her child without stepping into the pen.','Luke 2:7','manger',null,'4:24'],
- shepherds:['The shepherds','The shepherds hurried to Bethlehem after the angels left them. Here one kneels beside the mat, cradling a lamb. Two stand in the courtyard and two at the back of the middle room, each holding a staff. Luke tells us whom the shepherds found but gives no headcount or mention of a lamb.','Luke 2:16','shepherds'],
+ shepherds:['The shepherds','The shepherds hurried to Bethlehem after the angels left them. Here one kneels beside the mat, cradling a lamb. Two stand just inside the front door and two at the back of the middle room, each holding a staff. Luke tells us whom the shepherds found but gives no headcount or mention of a lamb.','Luke 2:16','shepherds'],
  work:['Workroom','Look to the left of the middle passage. The clay oven sits beside the ladder, with the cistern behind it. Lift its cover to see the flatbread. The oven and the cooking arrangement in the next room illustrate how a household might prepare a meal.',null,null,'ovenLid'],
  pen:['Animal pen','In the video a sheep stands behind a gate of tied branches. The gate is set back from the front wall, so the animals can walk along the open strip to the front door. LeFebvre distinguishes a household’s few animals from the larger flocks that shepherds tended outside town. Two sheep and two goats here show how animals could feed beside the family’s living space.','Luke 2:7','manger','gate','3:29'],
  store:['Storeroom','Look down from above and trace the shape of an E. The three long bays run toward this fourth room, which stretches across their ends. The jars seen through the middle doorway in the video suggest how the family might have kept supplies within reach.','Luke 2:7','space',null,'4:24'],
@@ -85,7 +85,7 @@ const esv={glory:'the glory of the Lord shone around them, and they were filled 
 const washPin=(offset=-.052)=>['Foot washing','wash',[-3.38,.51,3.71],-1,offset]
 let labels={
  overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,.72],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],washPin()],
- lower:[['Shepherds','shepherds',[-1.11,1.33,3.62],-1,.099],['Storeroom','store',[-.21,.58,-2.83],1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.015],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,.69],1,.005],['Middle room','center',[.02,.14,1.3],1,.062],['Cistern','cistern',[cisternCenter[0],.52,cisternCenter[1]],-1,-.048],washPin(.013)],
+ lower:[['Shepherds','shepherds',[-.98,1.33,1.98],-1,.099],['Storeroom','store',[-.21,.58,-2.83],1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.015],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,.69],1,.005],['Middle room','center',[.02,.14,1.3],1,.062],['Cistern','cistern',[cisternCenter[0],.52,cisternCenter[1]],-1,-.048],washPin(.013)],
  upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,.06],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
  outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Roof hatch','roof',[-4,6.55,-2.5],-1,-.061],washPin(.06)]
 }
