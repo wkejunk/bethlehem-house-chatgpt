@@ -1,5 +1,6 @@
 // Metres. The entrance faces +Z. The ground, gallery and roof are separate cut planes.
-export const add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,t)=>a.map(v=>v*t), sub=(a,b)=>add(a,mul(b,-1)),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+// Almost every list here has three numbers, so that case skips the general loop.
+export const add=(a,b)=>a.length===3?[a[0]+b[0],a[1]+b[1],a[2]+b[2]]:a.map((v,i)=>v+b[i]), mul=(a,t)=>a.length===3?[a[0]*t,a[1]*t,a[2]*t]:a.map(v=>v*t), sub=(a,b)=>a.length===3?[a[0]-b[0],a[1]-b[1],a[2]-b[2]]:add(a,mul(b,-1)),dot=(a,b)=>a.length===3?a[0]*b[0]+a[1]*b[1]+a[2]*b[2]:a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>mul(a,1/(Math.sqrt(dot(a,a))||1)),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
 export const slices={}
 // Ceiling heights as a share of the original house. Doors, people and furniture keep their size.
 const lower=.8,upper=.8
@@ -9,10 +10,14 @@ export const fall1=2.676*(1-lower),fall2=2.486*(1-upper),drop=fall1+fall2,U=2.84
 export const level=y=>y>5?y-drop:y>2.7?y-fall1:y
 let seed=1193749, rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),rr=(a,b)=>a+(b-a)*rand(),pick=a=>a[Math.floor(rand()*a.length)]
 const sin=Math.sin,cos=Math.cos,pi=Math.PI,tau=2*pi,Y=[0,1,0],X=[1,0,0],Z=[0,0,1]
-let out, group=name=>out=slices[name]??=[],code=c=>typeof c=='string'? [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255):c,tint=(c,k)=>mul(code(c),k)
+const palette={}
+let out, group=name=>out=slices[name]??=[],code=c=>typeof c=='string'?palette[c]??=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255):c,tint=(c,k)=>mul(code(c),k)
+// One corner of a triangle: place, direction, colour and surface number.
+function put(p,n,c,m){out.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],m)}
+function corner(v){out.push(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9])}
 function tri(a,b,c,col,mat=0,norm){
  let n=norm||unit(cross(sub(b,a),sub(c,a))),rgb=code(col)
- for(let p of [a,b,c]) out.push(...p,...n,...rgb,mat)
+ put(a,n,rgb,mat);put(b,n,rgb,mat);put(c,n,rgb,mat)
 }
 function quad(a,b,c,d,col,m,n){tri(a,b,c,col,m,n);tri(a,c,d,col,m,n)}
 // Timber carries the direction of its grain in the fraction of its surface number.
@@ -44,7 +49,7 @@ function rod(a,b,r,c,m=2,r2=r,n=9){
  let ang=tau*i/n,dir=add(mul(u,cos(ang)),mul(w,sin(ang))),p=add(a,mul(dir,r)),q=add(b,mul(dir,r2))
  if(i){
   const rgb=code(c)
-  for(let [k,e] of [[pre[0],pre[2]],[p,dir],[q,dir],[pre[0],pre[2]],[q,dir],[pre[1],pre[2]]])out.push(...k,...e,...rgb,m)
+  for(let [k,e] of [[pre[0],pre[2]],[p,dir],[q,dir],[pre[0],pre[2]],[q,dir],[pre[1],pre[2]]])put(k,e,rgb,m)
   tri(a,p,pre[0],c,m,mul(v,-1));tri(b,pre[1],q,c,m,v)
  }
  pre=[p,q,dir]
@@ -61,9 +66,16 @@ function lattice(i,j,k){
 }
 const smooth=(a,b,v)=>{let t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t
 function noise(x,y,z=0){
- let i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=smooth(0,1,x-i),v=smooth(0,1,y-j),w=smooth(0,1,z-k)
- let edge=(b,c)=>mix(lattice(i,b,c),lattice(i+1,b,c),u)
- return mix(mix(edge(j,k),edge(j+1,k),v),mix(edge(j,k+1),edge(j+1,k+1),v),w)
+ const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z)
+ let u=x-i,v=y-j,w=z-k
+ u=u*u*(3-2*u);v=v*v*(3-2*v)
+ const edge=(b,c)=>{const a=lattice(i,b,c);return a+(lattice(i+1,b,c)-a)*u}
+ let a=edge(j,k);a+=(edge(j+1,k)-a)*v
+ // On a flat field the second layer has no weight.
+ if(w===0)return a
+ w=w*w*(3-2*w)
+ let b=edge(j,k+1);b+=(edge(j+1,k+1)-b)*v
+ return a+(b-a)*w
 }
 // Hand-built walls lean and swell. One shared field moves every piece, so the joints stay closed.
 function settle([x,y,z]){
@@ -126,7 +138,7 @@ function mud(x0,x1,y0,y1,z0,z1,color=plaster,{along=x1-x0<z1-z0,round=.035,mat=1
   }
   for(let i=1;i<sheet.length;i++)for(let j=1;j<sheet[0].length;j++){
    let a=sheet[i-1][j-1],b=sheet[i][j-1],c=sheet[i][j],d=sheet[i-1][j]
-   for(let p of side?[a,b,c,a,c,d]:[a,c,b,a,d,c])out.push(...p)
+   for(let p of side?[a,b,c,a,c,d]:[a,c,b,a,d,c])corner(p)
   }
  }
 }
@@ -149,7 +161,7 @@ function log(a,b,r,c,m=2,r2=r,n=9){
  }
  for(let i=0;i<parts;i++){let [p,u]=at(i),[q,v]=at(i+1);rod(p,q,u,c,m,v,n)}
 }
-const mix3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
 function courses(x,z,start,end,y,h,t,rows,along=false){
  let rh=h/rows
  for(let j=0;j<rows;j++){
@@ -544,7 +556,8 @@ group('ground')
  let radius=[3.4]
  while(radius.at(-1)<330)radius.push(radius.at(-1)+Math.max(.32,radius.at(-1)*.052))
  for(let r of radius){
-  let row=[]
+  // Only the groves that this ring passes through can shade it.
+  let row=[],close=groves.filter(([u,v])=>Math.abs(Math.hypot(u,v)-r)<6)
   for(let i=0;i<=segments;i++){
    let a=i%segments*tau/segments,x=r*sin(a),z=r*cos(a),y=terrain(x,z),e=.15+r*.012
    let n=unit([terrain(x-e,z)-terrain(x+e,z),2*e,terrain(x,z-e)-terrain(x,z+e)])
@@ -554,14 +567,14 @@ group('ground')
    let path=1-smooth(-.25,.55,onPath(x,z)+.5*(noise(x*1.3,z*1.3)-.5))
    c=c.map((v,j)=>mix(v,[.87,.77,.61][j],path*.9*(1-smooth(60,120,r))))
    // Soft shade beneath trees that lie outside the reach of the shadow map.
-   for(let [u,v,s] of groves){let d=Math.hypot(x-u+.5,z-v+.4)/s;if(d<1.6)c=c.map(k=>k*(1-.42*(1-smooth(.4,1.6,d))))}
+   for(let [u,v,s] of close){let d=Math.hypot(x-u+.5,z-v+.4)/s;if(d<1.6)c=c.map(k=>k*(1-.42*(1-smooth(.4,1.6,d))))}
    row.push([x,y,z,...n,...c,12+.9*path])
   }
   ring.push(row)
  }
  for(let i=1;i<ring.length;i++)for(let j=1;j<=segments;j++){
   let a=ring[i-1][j-1],b=ring[i][j-1],c=ring[i][j],d=ring[i-1][j]
-  for(let p of [a,b,c,a,c,d])out.push(...p)
+  for(let p of [a,b,c,a,c,d])corner(p)
  }
 }
 group('landscape')
@@ -719,7 +732,7 @@ function loft(rows,c,n=12,fold=0,m=4){
  bands.forEach((band,i)=>{
   for(let j=0;j<n;j++){
    let k=(j+1)%n,lo=t=>blend(band[t],bands[i-1]?.[t]),hi=t=>blend(band[t],bands[i+1]?.[t])
-   for(let [p,e] of [[rings[i][j],lo(j)],[rings[i][k],lo(k)],[rings[i+1][k],hi(k)],[rings[i][j],lo(j)],[rings[i+1][k],hi(k)],[rings[i+1][j],hi(j)]])out.push(...p,...e,...rgb,m)
+   for(let [p,e] of [[rings[i][j],lo(j)],[rings[i][k],lo(k)],[rings[i+1][k],hi(k)],[rings[i][j],lo(j)],[rings[i+1][k],hi(k)],[rings[i+1][j],hi(j)]])put(p,e,rgb,m)
   }
  })
 }
@@ -733,7 +746,7 @@ function oval(x,y,z,w,h,d,c,n=10,m=3){
  loft(rows,c,n,0,m)
 }
 const skins=['c08056','d49c70','b1734b','bb7e58','d4976b','a06a48']
-const bell=(v,c,w)=>Math.exp(-(((v-c)/w)**2)),lerp3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t))
+const bell=(v,c,w)=>Math.exp(-(((v-c)/w)**2)),lerp3=mix3
 // A smoothly shaded grid. Its colour may vary from point to point.
 function sheet(rows,color,mat=4,closed=false){
  const count=rows[0].length,normals=[]
@@ -745,7 +758,7 @@ function sheet(rows,color,mat=4,closed=false){
   let mid=mul(row.reduce(add),1/count)
   normals.push(row.map((p,j)=>{
    let a=closed?row[(j+1)%count]:row[j<count-1?j+1:met[i]?1:j],b=closed?row[(j+count-1)%count]:row[j?j-1:met[i]?count-2:0]
-   let n=cross(sub(a,b),sub(up[j],down[j])),l=Math.hypot(...n)
+   let n=cross(sub(a,b),sub(up[j],down[j])),l=Math.sqrt(dot(n,n))
    if(l<1e-10){let next=i?down:up;return [0,0,0,...unit(sub(mid,mul(next.reduce(add),1/count)))]}
    n=mul(n,1/l);sense+=dot(n,sub(p,mid));return n
   }))
@@ -758,7 +771,7 @@ function sheet(rows,color,mat=4,closed=false){
  for(let i=1;i<rows.length;i++)for(let j=0;j<count-(closed?0:1);j++){
   let k=(j+1)%count,a=verts[i-1][j],b=verts[i-1][k],c=verts[i][k],d=verts[i][j]
   if(rows.keep&&!rows.keep(i,j,k))continue
-  for(let p of [a,b,c,a,c,d])out.push(...p)
+  for(let p of [a,b,c,a,c,d])corner(p)
  }
 }
 // Pass a smooth curve through a list of measurements.

@@ -1,5 +1,5 @@
-import {skyShader,haze} from './sky.js?v=home15'
-import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits,U,drop} from './model.js?v=home15'
+import {skyShader,haze} from './sky.js?v=home16'
+import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits,U,drop} from './model.js?v=home16'
 function basis(az,el){
  const a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  return {right:[b,0,-a],up:[-a*c,d,-b*c],front:[a*d,c,b*d]}
@@ -40,6 +40,7 @@ layout(location=2) in vec3 albedo;
 layout(location=3) in float surface;
 uniform mat4 cam;
 out vec3 p,n,c;
+invariant gl_Position;
 flat out int m;
 out float wear;
 void main(){
@@ -53,6 +54,8 @@ precision highp int;
 flat in int m;
 in float wear;
 void main(){if(m==13&&wear>.5)discard;}`
+// The broken plaster coat decides its own holes in the main shader, so it stays out of the depth pass.
+const depthOnly=casting.replace('m==13&&wear>.5','m==13')
 const radial=`#version 300 es
 layout(location=0) in vec3 pos;
 uniform vec3 origin;
@@ -421,7 +424,7 @@ export function renderer(canvas){
  g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw Error(g.getProgramInfoLog(pr))
  return pr
  }
- const main=prog(vert,frag),sunProg=prog(vert,casting),post=prog(screen,finish)
+ const main=prog(vert,frag),sunProg=prog(vert,casting),post=prog(screen,finish),depthProg=prog(vert,depthOnly)
  const attr=(pr,key)=>g.getUniformLocation(pr,key),mat=(pr,key,value)=>g.uniformMatrix4fv(attr(pr,key),false,value)
  const spiritProg=prog(vert,spirit)
  const candleProg=prog(radial,'#version 300 es\nprecision highp float;void main(){}')
@@ -431,7 +434,7 @@ export function renderer(canvas){
  let buffer=buffers[k]=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buffer);g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW)
  for(let i=0;i<4;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,i==3?1:3,g.FLOAT,false,40,12*i)}
  }
- for(let k of Object.keys(slices))load(k)
+ // Each part is sent to the graphics chip when it is first drawn.
  g.bindVertexArray(null)
  const T=g.TEXTURE_2D,F=g.FRAMEBUFFER
  function texture(linear=false,wrap=false){
@@ -521,7 +524,11 @@ export function renderer(canvas){
   g.uniform4f(attr(main,'radiance2'),...crowd,field.host)
  }
  bind(main,'depths',points.z,2)
- bind(main,'shadow',atlas.z,0);bind(main,'noiseTex',noise,1);draw(visible.filter(k=>k!=='angel'&&k!=='host'))
+ bind(main,'shadow',atlas.z,0);bind(main,'noiseTex',noise,1)
+ // Lay down the depth of the scene first. The costly surface shading then runs once for each point on screen.
+ const shown=visible.filter(k=>k!=='angel'&&k!=='host')
+ g.useProgram(depthProg);mat(depthProg,'cam',cam.matrix);g.colorMask(false,false,false,false);draw(shown);g.colorMask(true,true,true,true)
+ g.useProgram(main);g.depthFunc(g.LEQUAL);draw(shown);g.depthFunc(g.LESS)
  if(field&&field.angel+field.host>0){
  g.useProgram(spiritProg);mat(spiritProg,'cam',cam.matrix);g.uniform3fv(attr(spiritProg,'eye'),cam.eye);g.uniform1f(attr(spiritProg,'clock'),clock)
  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.depthMask(false)
