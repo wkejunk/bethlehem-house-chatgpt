@@ -250,14 +250,21 @@ for(let [a,b] of [[-3.79,-.66],[.66,3.79]]){
 box(0,2,-1.79,1.78,.19,.39,wood(),2)
 wall(0,-1.79,-.67,.67,2.07,.59-fall1,.34)
 for(let i=0;i<11;i++)pot(-3.36+i*.66,0,rr(-2.99,-2.75),rr(.51,.84),0)
-for(let s of [-1,1])for(let z of [-1.47,.44,2.46])pillar(s*1.32,0,z,2.38-fall1)
-for(let z of [-.52,1.47])courses(-1.32,0,z-.8,z+.8,0,.42,.34,2,true)
-courses(1.32,0,-1.55,2.49,0,.405,.433,2,true)
+// The front pillars and the gate stand back from the front wall. The clear strip between them
+// lets people and animals walk between the side rooms and the front door.
+const gateZ=1.36,posts=[-1.47,(gateZ-1.47)/2,gateZ],bays=[(posts[1]+gateZ)/2,(posts[0]+posts[1])/2]
+const half=(gateZ-posts[1])/2-.21
+for(let s of [-1,1])for(let z of posts)pillar(s*1.32,0,z,2.38-fall1)
+for(let z of bays)courses(-1.32,0,z-half,z+half,0,.42,.34,2,true)
+courses(1.32,0,-1.55,gateZ+.03,0,.405,.433,2,true)
+// Restart the sequence here so that the rest of the house keeps its furnishing.
+seed=3082836609
 function trough(z,full){
- const x=1.32,rows=[]
+ const x=1.32,rows=[],trim=.80-half
  // One limestone block, hollowed by hand: up the outside, over the worn rim and down into the basin.
  for(let [y,a,b,r] of [[.393,.300,.780,.05],[.406,.322,.802,.055],[.45,.327,.807,.055],[.50,.328,.808,.055],[.55,.328,.808,.055],[.60,.327,.807,.055],[.65,.326,.806,.055],[.69,.324,.804,.055],
   [.711,.317,.797,.055],[.722,.302,.782,.055],[.725,.278,.758,.06],[.721,.252,.732,.065],[.707,.234,.714,.07],[.67,.224,.703,.075],[.62,.215,.692,.08],[.57,.203,.678,.09],[.535,.186,.658,.10],[.514,.155,.62,.10],[.506,.10,.54,.08],[.505,.04,.44,.03],[.505,.001,.36,.0005]]){
+  b-=trim
   const ring=[]
   // Walk round a rectangle with rounded corners.
   for(let [sx,sz,turn,n] of [[1,1,0,8],[-1,1,1,22],[-1,-1,2,8],[1,-1,3,22]]){
@@ -268,10 +275,10 @@ function trough(z,full){
   // Tool marks and wear, without disturbing the seeded sequence.
   rows.push(ring.map(([u,h,w])=>[0,1,2].map(k=>[x+u,h,z+w][k]+(noise(u*6+k*19,h*6,(z+w)*6)-.5)*[.016,.016,.014][k]+(noise(u*21+k*7,h*21,(z+w)*21)-.5)*.007)))
  }
- sheet(rows,([u,h,w])=>mul(code('e4d5b8'),(.86+.24*noise(u*5,h*5,w*5))*(1-.22*smooth(.68,.52,h)*(Math.abs(u-x)<.23&&Math.abs(w-z)<.71))*(full||Math.abs(u-x)>.245||Math.abs(w-z)>.725?1:1-.3*smooth(.695,.668,h))),0,true)
+ sheet(rows,([u,h,w])=>mul(code('e4d5b8'),(.86+.24*noise(u*5,h*5,w*5))*(1-.22*smooth(.68,.52,h)*(Math.abs(u-x)<.23&&Math.abs(w-z)<.71-trim))*(full||Math.abs(u-x)>.245||Math.abs(w-z)>.725-trim?1:1-.3*smooth(.695,.668,h))),0,true)
  for(let i=0;i<120;i++)rand()
  if(full)for(let i=0;i<135;i++){
- let p=[x+rr(-.154,.154),rr(.544,.643),z+rr(-.61,.61)]
+ let p=[x+rr(-.154,.154),rr(.544,.643),z+rr(-.61,.61)*half/.8]
  rod(p,add(p,[rr(-.085,.085),rr(-.07,.076),rr(-.2,.2)]),.007,pick(['e0b351','fae3a0','b18039']),3,.003,4)
  }
 }
@@ -287,7 +294,7 @@ function upturned(rows,color,mat){
 }
 // A deep bed of straw. It dips under the child, banks up around the cloth and spills over the rim.
 function strawBed(x,z){
- const kept=seed;seed=52711
+ const kept=seed,trim=.80-half;seed=52711
  const straw=['e0b351','f3d886','b18039','d9ae58','c69546','ecc76e']
  const height=(u,w)=>{
   const e=Math.hypot(u/.19,(w-.04)/.37)
@@ -297,24 +304,24 @@ function strawBed(x,z){
  for(let i=0;i<=16;i++){
   const t=i/16
   rows.push(Array.from({length:72},(_,j)=>{
-   const a=j*tau/72,k=(Math.abs(cos(a))**9+Math.abs(sin(a))**9)**(-1/9),u=.236*t*k*cos(a),w=.712*t*k*sin(a)
+   const a=j*tau/72,k=(Math.abs(cos(a))**9+Math.abs(sin(a))**9)**(-1/9),u=.236*t*k*cos(a),w=(.712-trim)*t*k*sin(a)
    return [x+u,height(u,w)-.012,z+w]
   }))
  }
  upturned(rows,([u,h,w])=>mul(code('c0914a'),.55+.75*noise(u*45,w*14)),3)
- for(let i=0;i<1150;i++){
-  const u=rr(-.222,.222),w=rr(-.69,.69),a=rand()<.5?rr(-.5,.5):rr(0,pi),l=rr(.05,.15)
+ for(let i=0;i<900;i++){
+  const u=rr(-.222,.222),w=rr(trim-.69,.69-trim),a=rand()<.5?rr(-.5,.5):rr(0,pi),l=rr(.05,.15)
   const end=k=>{
-   const U1=Math.max(-.27,Math.min(.27,u+k*l*sin(a))),W1=Math.max(-.74,Math.min(.74,w+k*l*cos(a)))
+   const U1=Math.max(-.27,Math.min(.27,u+k*l*sin(a))),W1=Math.max(trim-.74,Math.min(.74-trim,w+k*l*cos(a)))
    // Strands stay below the cloth where the child lies.
-   const free=smooth(.95,1.3,Math.hypot(U1/.19,(W1-.04)/.37)),over=Math.abs(U1)>.225||Math.abs(W1)>.70
+   const free=smooth(.95,1.3,Math.hypot(U1/.19,(W1-.04)/.37)),over=Math.abs(U1)>.225||Math.abs(W1)>.70-trim
    return [x+U1,Math.max(over?.735:0,height(U1,W1)+rr(-.004,.006)+free*rr(0,.035)),z+W1]
   }
   rod(end(-1),end(1),rr(.0028,.0045),pick(straw),3,.0025,4)
  }
  // Loose ends hang over the sides.
  for(let i=0;i<120;i++){
-  const s=rand()<.5?-1:1,w=rr(-.70,.70),d=rr(-.09,.09),h=rr(.733,.752),c=pick(straw)
+  const s=rand()<.5?-1:1,w=rr(trim-.70,.70-trim),d=rr(-.09,.09),h=rr(.733,.752),c=pick(straw)
   const p=[x+s*rr(.17,.22),h,z+w],q=[x+s*rr(.31,.335),h+rr(-.006,.006),z+w+d],e=[x+s*rr(.345,.385),h-rr(.03,.12),z+w+d*1.4]
   rod(p,q,.0035,c,3,.0035,4);rod(q,e,.0035,c,3,.0022,4)
  }
@@ -322,36 +329,38 @@ function strawBed(x,z){
 }
 // Drinking water stands a hand's breadth deep. Its edge meets the stone all the way round.
 function water(x,z,y=.655){
- const rows=[]
+ const rows=[],trim=.80-half
  for(let i=0;i<=8;i++)rows.push(Array.from({length:64},(_,j)=>{
   const a=j*tau/64,t=i/8,k=(Math.abs(cos(a))**7+Math.abs(sin(a))**7)**(-1/7)
-  return [x+.238*t*k*cos(a),y,z+.718*t*k*sin(a)]
+  return [x+.238*t*k*cos(a),y,z+(.718-trim)*t*k*sin(a)]
  }))
  upturned(rows,([u,,w])=>{
   // Shallower, paler water shows the stone near the sides.
-  const e=Math.max(Math.abs(u-x)/.23,Math.abs(w-z)/.71)
+  const e=Math.max(Math.abs(u-x)/.23,Math.abs(w-z)/(.71-trim))
   return [mix(.20,.40,smooth(.55,1,e)),mix(.28,.42,smooth(.55,1,e)),mix(.28,.36,smooth(.55,1,e))]
  },8)
 }
-trough(1.452,true);trough(-.516,false)
-strawBed(1.32,1.452);water(1.32,-.516)
+trough(bays[0],true);trough(bays[1],false)
+strawBed(1.32,bays[0]);water(1.32,bays[1])
 group('gate')
 // Pen gate lashed with rushes
 for(let i=0;i<16;i++){
  let x=1.59+.14*i,h=rr(.77,.949)
- rod([x,0,2.39],[x+rr(-.031,.033),h,2.39],rr(.018,.034),wood(),2,.021,6)
- for(let y of [.23,.673])rod([x,y-.022,2.39],[x,y+.022,2.39],.04,reed)
+ rod([x,0,gateZ],[x+rr(-.031,.033),h,gateZ],rr(.018,.034),wood(),2,.021,6)
+ for(let y of [.23,.673])rod([x,y-.022,gateZ],[x,y+.022,gateZ],.04,reed)
 }
-for(let y of [.23,.673])rod([1.48,y,2.34],[3.82,y,2.34],.039,wood())
+for(let y of [.23,.673])rod([1.48,y,gateZ-.05],[3.82,y,gateZ-.05],.039,wood())
 group('base')
 for(let i=0;i<680;i++){
- let p=[rr(1.69,3.68),rr(.008,.04),rr(-1.49,2.23)]
+ let p=[rr(1.69,3.68),rr(.008,.04),-1.49+rr(0,3.72)*.72]
  rod(p,add(p,[rr(-.112,.119),rr(-.015,.055),rr(-.177,.177)]),.006,pick(['edcc82','c69546','a07436','d0ad5e']),3,.008,3)
 }
-basket(3.23,0,-.91,.38);pot(2.96,0,1.7,.19,2)
+basket(3.36,0,-1.25,.38);pot(2.9,0,1.02,.19,2)
 // The ladder leans on the timber edge at the back of the opening above it.
-ladder(-3.11,0,2.264,3.39,(2.264-1.164)/(U+.06),fall1)
-for(let [x,z,h,k] of [[-2.02,2.11,.67,0],[-1.85,2.64,.394,1],[-.94,2.79,.46,1],[-3.46,.11,.56,3],[-.79,-1.19,.575,1],[.74,-1.187,.33,1],[3.49,3.53,.67,0],[3.026,3.71,.41,1]])pot(x,0,z,h,k)
+// It climbs in the middle of the workroom, well clear of the front wall.
+const climbBack=3*.513
+ladder(-3.11,0,2.264-climbBack,3.39,(2.264-1.164)/(U+.06),fall1)
+for(let [x,z,h,k] of [[-2.3,2.09,.67,0],[-2.05,2.93,.394,1],[-1.5,2.96,.46,1],[-3.42,-.05,.56,3],[-.79,-1.19,.575,1],[.74,-1.187,.33,1],[3.49,3.53,.67,0],[3.026,3.71,.41,1]])pot(x,0,z,h,k)
 group('wash')
 pot(-3.38,0,3.71,.58,3)
 rod([-3.38,.38,3.71],[-3.38,.493,3.71],.22,'46656a',8,.255,28)
@@ -359,23 +368,23 @@ for(let [x,z,w] of [[-.11,-.105,.12],[-.02,-.078,.075],[.077,.127,.104]]){
  rod([-3.38+x-w/2,.495,3.71+z],[-3.38+x+w/2,.495,3.712+z],.003,'9db4a9',8,.001,5)
 }
 group('base')
-basket(-2.53,0,1.8,.323);basket(-.72,0,-.52,.255)
-for(let i=0;i<3;i++)block(-3.58,.06+i*.152,.85,.35,.148,1.4,wood(),.036,2)
+basket(-2.93,0,2.06,.323);basket(-.88,0,-.62,.255)
+for(let i=0;i<3;i++)block(-3.58,.06+i*.152,1.6,.35,.148,1.4,wood(),.036,2)
 group('mat')
-rug(.262,0,1.416,1.31,1.98,'be8d54','885433')
+rug(.262,0,.62,1.31,1.98,'be8d54','885433')
 group('joists')
 for(let s of [-1,1])log([s*1.32,2.488-fall1,2.825],[s*1.32,2.488-fall1,-3.73],.139,wood(),2,.136,13)
 for(let j=0;j<13;j++){
  let z=2.55-j*.513
- if(z>1.1&&z<2.51)log([-2.51,2.608-fall1,z],[4.27,2.608-fall1,z],.089,wood())
+ if(z+climbBack>1.1&&z+climbBack<2.51)log([-2.51,2.608-fall1,z],[4.27,2.608-fall1,z],.089,wood())
  else log([-4.27,2.608-fall1,z],[4.27,2.608-fall1,z],.089,wood())
 }
 group('upper')
-for(let [x,z,w,d] of [[.83,-.54,6.76,6.42],[-3.382,-1.33,1.68,4.84],[-3.38,2.501,1.68,.338],[-3.94,1.727,.558,1.29]]){
+for(let [x,z,w,d] of [[.83,-.54,6.76,6.42],[-3.382,(1.09-climbBack-3.75)/2,1.68,4.84-climbBack],[-3.38,2.501-climbBack/2,1.68,.338+climbBack],[-3.94,1.727-climbBack,.558,1.29]]){
  box(x,2.758-fall1,z,w,.164,d,'d5ad7d',1)
 }
-for(let z of [1.078,2.32])box(-3.08,U+.036,z,1.2,.075,.08,wood(),2)
-box(-2.56,U+.036,1.68,.09,.07,1.32,wood(),2)
+for(let z of [1.078,2.32])box(-3.08,U+.036,z-climbBack,1.2,.075,.08,wood(),2)
+box(-2.56,U+.036,1.68-climbBack,.09,.07,1.32,wood(),2)
 for(let s of [-1,1]){
  for(let [a,b] of [[-3.75,-1.88],[-1.09,.484],[1.25,2.677]])wall(s*4,0,a,b,U,2.63-fall2,.443,true)
  for(let z of [-1.49,.868]){
@@ -393,12 +402,12 @@ for(let x of [-2.5,2.5]){
  box(x,U+1.84*upper,-3.54,1.25,.147,.52,wood(),2)
 }
 rug(0,U,.162,2.23,2.64,'a2432c','452c2b',1)
-for(let [x,z,c] of [[2.31,1.25,'536874'],[3.32,-1.51,'a44b34'],[2.052,-1.48,'b98a4e'],[-2.99,-1.65,'8b4935']])bed(x,U,z,c)
-for(let [x,z,h,k] of [[-1.84,1.82,.626,0],[-2.2,2.17,.39,1],[3.328,1.94,.59,1],[-.68,.19,.438,1],[.29,.37,.165,2],[.61,-.42,.286,1],[-.36,-.43,.217,3],[.07,-.22,.116,2],[1.03,-2.81,.59,0]])pot(x,U+(Math.abs(z)<1?.04:0),z,h,k)
+for(let [x,z,c] of [[2.31,1.25,'536874'],[3.32,-1.51,'a44b34'],[2.052,-1.48,'b98a4e'],[-2.76,1.66,'8b4935']])figure(x,U,z,x<-2?pi/2:0,1,()=>bed(0,0,0,c))
+for(let [x,z,h,k] of [[-3.5,-.92,.626,0],[-3.52,-1.42,.39,1],[3.328,1.94,.59,1],[-.68,.19,.438,1],[.29,.37,.165,2],[.61,-.42,.286,1],[-.36,-.43,.217,3],[.07,-.22,.116,2],[1.03,-2.81,.59,0]])pot(x,U+(Math.abs(z)<1?.04:0),z,h,k)
 basket(-1.89,U,.735,.301);basket(3.26,U,.562,.318)
 // The upper ladder rests on the hatch frame and stops just short of the closed cover.
-const climb=5.527-drop-U
-ladder(-3.17,U,-.043,2.58,.98/climb,2.58-climb)
+const climb=5.527-drop-U,hatchBack=1.9
+ladder(-3.17,U,-.043-hatchBack,2.58,.98/climb,2.58-climb)
 // Warp-weighted loom and hanging fabrics
 for(let x of [-.832,.832])rod([x,U,-2.618],[x,U+2.131*upper,-3.08],.056,wood())
 for(let y of [.95,2.028])rod([-.976,U+y*upper,-2.683-y*.22],[.994,U+y*upper,-2.683-y*.22],.061,wood())
@@ -414,9 +423,16 @@ for(let [x,c] of [[-1.752,blue],[1.603,brick]]){
 }
 group('rafters')
 for(let s of [-1,1])log([s*1.32,5.077-drop,2.81],[s*1.32,5.077-drop,-3.73],.111,wood())
-for(let z of [-3.375,-2.908,-2.421,-1.943])log([-4.312,5.225-drop,z],[4.343,5.225-drop,z],.103,wood())
-for(let i=0;i<99;i++)rod([-4.19+i*.085,5.317-drop,-3.73],[-4.19+i*.085,5.317-drop,-1.805+rr(-.08,.08)],.042,pick(['b0834b','996737','c48d4d']),2,.036,6)
-block(0,5.342-drop,-2.785,8.456,.133,1.962,plaster,.037,1)
+for(let z of [-3.375,-2.908,-2.421,-1.943])log([z<-2.02&&z>-3.02?-2.48:-4.312,5.225-drop,z],[4.343,5.225-drop,z],.103,wood())
+for(let i=0;i<99;i++){
+ const x=-4.19+i*.085,y=5.317-drop,end=-1.805+rr(-.08,.08),c=pick(['b0834b','996737','c48d4d'])
+ // The reeds stop at the edges of the roof opening.
+ for(let [a,b] of x>-3.71&&x<-2.44?[[-3.73,-3.0],[-2.025,end]]:[[-3.73,end]])rod([x,y,a],[x,y,b],.042,c,2,.036,6)
+}
+const kept=seed
+for(let [a,b,c,d] of [[-2.485,4.228,-3.766,-1.804],[-4.228,-3.665,-3.766,-1.804],[-3.665,-2.485,-3.766,-3.0],[-3.665,-2.485,-2.025,-1.804]])box((a+b)/2,5.4085-drop,(c+d)/2,b-a,.133,d-c,plaster,1)
+seed=kept
+for(let i=0;i<24;i++)rand()
 group('shell')
 log([-4.312,5.225-drop,2.468],[4.343,5.225-drop,2.468],.103,wood())
 for(let [a,b] of [[-3.83,-.646],[.646,3.83]]){
@@ -432,10 +448,8 @@ for(let x of [-2.19,2.19]){
  wall(0,2.53,x-.47,x+.47,U+1.853*upper,2.63-fall2-1.853*upper,.38)
  box(x,U+1.87*upper,2.53,1.33,.152,.453,wood(),2)
 }
-for(let z=-1.426;z<=2.22;z+=.466)log([z<-.12&&z>-1.12?-2.48:-4.312,5.225-drop,z],[4.343,5.225-drop,z],.098,wood())
-for(let [x,z,w,d] of [[.87,.478,6.72,4.64],[-3.36,-1.47,1.75,.74],[-3.36,1.335,1.75,2.92],[-3.95,-.607,.57,.985]]){
- box(x,5.401-drop,z,w,.149,d,plaster,1)
-}
+for(let z=-1.426;z<=2.22;z+=.466)log([-4.312,5.225-drop,z],[4.343,5.225-drop,z],.098,wood())
+box(0,5.401-drop,.478,8.46,.149,4.64,plaster,1)
 // Right-hand pivot on the courtyard side of the entrance.
 const doorX=.548,doorZ=2.716
 for(let side of [-1,1]){
@@ -472,28 +486,28 @@ for(let y of [.317,1.565]){
  rod([doorX,y-.047,doorZ],[doorX,y+.047,doorZ],.037,'65482a',3)
 }
 group('hatchFrame')
-for(let z of [-1.12,-.136])box(-3.08,5.52-drop,z,1.31,.095,.11,'78634c',2)
-for(let x of [-3.68,-2.49])box(x,5.52-drop,-.635,.11,.095,1.034,'78634c',2)
+for(let z of [-1.12,-.136])box(-3.08,5.52-drop,z-hatchBack,1.31,.095,.11,'78634c',2)
+for(let x of [-3.68,-2.49])box(x,5.52-drop,-.635-hatchBack,.11,.095,1.034,'78634c',2)
 // The cover swings up and away from the top of the ladder.
-const hingeY=5.61-drop,hingeZ=-1.12
+const hingeY=5.61-drop,hingeZ=-1.12-hatchBack
 for(let x of [-3.48,-2.68]){
  rod([x-.14,hingeY,hingeZ],[x+.14,hingeY,hingeZ],.036,'553922',2)
 }
 group('hatch')
 for(let i=0;i<7;i++){
  const x=-3.08+(i-3)*.171
- box(x,hingeY,-.616,.167,.076,1.003,['86705a','958067','7a644e','9c876c'][i%4],2)
+ box(x,hingeY,-.616-hatchBack,.167,.076,1.003,['86705a','958067','7a644e','9c876c'][i%4],2)
 }
 for(let z of [-.933,-.292]){
- box(-3.08,5.675-drop,z,1.146,.055,.094,'5d4834',2)
- for(let x of [-3.59,-3.25,-2.91,-2.57])rod([x,5.701-drop,z],[x,5.71-drop,z],.014,'472f21',2)
+ box(-3.08,5.675-drop,z-hatchBack,1.146,.055,.094,'5d4834',2)
+ for(let x of [-3.59,-3.25,-2.91,-2.57])rod([x,5.701-drop,z-hatchBack],[x,5.71-drop,z-hatchBack],.014,'472f21',2)
 }
 for(let x of [-3.48,-2.68]){
- box(x,5.66-drop,-1.036,.07,.024,.167,'503927',2)
+ box(x,5.66-drop,-1.036-hatchBack,.07,.024,.167,'503927',2)
  rod([x-.05,hingeY,hingeZ],[x+.05,hingeY,hingeZ],.045,'805533',2)
 }
-for(let x of [-3.2,-2.96])rod([x,5.69-drop,-.292],[x,5.794-drop,-.292],.022,'563621')
-rod([-3.235,5.79-drop,-.292],[-2.925,5.79-drop,-.292],.026,'98623b')
+for(let x of [-3.2,-2.96])rod([x,5.69-drop,-.292-hatchBack],[x,5.794-drop,-.292-hatchBack],.022,'563621')
+rod([-3.235,5.79-drop,-.292-hatchBack],[-2.925,5.79-drop,-.292-hatchBack],.026,'98623b')
 group('shell')
 // A waist-high parapet keeps people from falling off the roof (Deuteronomy 22:8).
 for(let s of [-1,1]){
@@ -672,12 +686,12 @@ function lamp(x,y,z,h){
  rod([x,b+.131,z+.211],t,.012,'ffaf27',9,.04)
  rod(t,[x+.013,b+.296,z+.21],.04,'fff4b6',9,.003)
 }
-lamp(.764,0,.19,.762)
-lamp(-2.57,0,1.116,.524)
+lamp(.74,0,-.55,.762)
+lamp(-2.42,0,1.34,.524)
 lamp(.704,U,.873,.04)
 lamp(-1.854,U,-1.71,.71)
 lamp(-1.463,.54,4.20,0)
-export const movable={door:[0,0,0],hatch:[0,0,0],lid:[1.09,0,0],ovenLid:[-.798,.435,.285],potLid:[.647,.52,-.268],dome:[-.46,0,.394],gate:[0,0,0]}
+export const movable={door:[0,0,0],hatch:[0,0,0],lid:[1.09,0,0],ovenLid:[.15,.435,-.765],potLid:[.647,.52,-.268],dome:[-.46,0,.394],gate:[0,0,0]}
 // Figurines are built in local coordinates, facing +Z. Angles are in radians.
 function figure(x,y,z,yaw,s,make){
  const first=out.length
@@ -1032,9 +1046,9 @@ function person(x,y,z,yaw,s,pose,robe,shawl,scarf,male,skinIndex,hero=false,staf
 }
 group('family')
 // Joseph, Mary and the child along the western edge of the trough.
-person(-.205,.035,.47,.767,1.025,'kneel','c99151','754531','dcc6a0',true,2,2)
-person(.438,.042,1.212,1.227,.952,'mary','a94d3e','315670','e9ce9d',false,1,2)
-figure(1.316,.704,1.47,0,1,()=>{
+person(-.205,.035,-.327,.767,1.025,'kneel','c99151','754531','dcc6a0',true,2,2)
+person(.438,.042,.415,1.227,.952,'mary','a94d3e','315670','e9ce9d',false,1,2)
+figure(1.316,.704,bays[0]+.018,0,1,()=>{
  // Linen bands wind around the child on a folded cloth.
  cloth([[-.085,.150,.300,.02,0,.05],[-.055,.180,.340,.02,0,.06],[-.030,.166,.322,.02,0,.05],[-.022,.09,.24,.02,0,.03],[-.020,.004,.01,.02]],'d2b78c',{n:48,pleats:14,key:2})
  const wrap=[]
@@ -1060,13 +1074,13 @@ figure(1.316,.704,1.47,0,1,()=>{
  }
 })
 group('shepherds')
-person(-.604,.003,2.136,1.964,1.028,'lamb','a88557','654432',null,true,3,true)
+person(-.53,.003,1.42,1.964,1.028,'lamb','a88557','654432',null,true,3,true)
 person(-1.158,.002,3.62,2.407,.998,'staff','8e7656','514538','bc9b70',true,5,true)
 // Leave the threshold and the outward swing of the front door clear.
 person(1.525,.002,3.68,-2.08,.921,'staff','88533c','493932','d8bf91',true,1,true,1)
 // The two at the back hold their crooks on opposite sides of the aisle.
-person(-.205,.002,-.976,.54,1.016,'staff','637879','543d2d','c39760',true,4,true)
-person(.424,.002,-.489,.362,.927,'staff','b48a5d','674033',null,true,2,true,1)
+person(-.27,.002,-1.38,.54,1.016,'staff','637879','543d2d','c39760',true,4,true)
+person(.40,.002,-1.05,.362,.927,'staff','b48a5d','674033',null,true,2,true,1)
 const herds={flock:[],fold:[]}
 let keeping='flock'
 group('flock')
@@ -1120,15 +1134,15 @@ function livestock(x,z,angle,s,goat,wool,mask,{y=.015,dip=0,lift=0,rest=false}={
  herds[keeping].push({x,z,y:ground,angle,s,goat,first,end:out.length,part,dip,lift,rest})
 }
 // The ewe at the manger stands clear of the stone and looks over the rim.
-livestock(2.365,1.395,-1.41,.97,false,'eadabb','79563b',{dip:.10,lift:.20})
-livestock(3.215,.80,-.19,.804,true,'976849','4d3529',{dip:1.12})
-livestock(2.272,.169,-.785,.716,false,'f8ecd4','ae906c',{dip:.62})
-livestock(2.554,-.906,-.762,.89,true,'d8ba8e','6b4933',{dip:.78})
+livestock(2.365,.598,-1.41,.97,false,'eadabb','79563b',{dip:.10,lift:.20})
+livestock(3.215,.30,-.19,.804,true,'976849','4d3529',{dip:1.12})
+livestock(2.36,-.30,-.785,.716,false,'f8ecd4','ae906c',{dip:.62})
+livestock(2.55,-1.02,-.762,.89,true,'d8ba8e','6b4933',{dip:.78})
 group('lodgers')
 // Household and visitors, with younger children at a smaller scale.
 let visitors=[
- [-2.994,-2.175,.45,.97,'sit','b67f51','693c2a','d5aa7b',true,2],
- [-2.827,-1.29,1.2,.72,'sit','678282','c6ac76',null,false,1],
+ [-3.27,1.62,2.0,.97,'sit','b67f51','693c2a','d5aa7b',true,2],
+ [-2.42,1.66,1.95,.72,'sit','678282','c6ac76',null,false,1],
  [-2.119,-.66,1.48,.97,'stand','92543c','b78149','e4c290',false,0],
  [-1.895,.074,1.26,.66,'sit','d0a468','95563b',null,true,4],
  [-.847,-1.657,.34,.955,'kneel','748173','634b33','ceb087',false,3],
@@ -1143,12 +1157,12 @@ let visitors=[
  [-.431,1.87,2.898,.938,'kneel','836440','6c3828','dfb575',true,0]
 ]
 for(let [x,z,a,s,pose,...clothes] of visitors){
- const onMat=(x>1.55&&z<-.48)||(x>1.7&&x<2.94&&z>.22)||(x< -2.43&&z<-.65)
+ const onMat=(x>1.55&&z<-.48)||(x>1.7&&x<2.94&&z>.22)||(x< -2.2&&z>1.2)
  person(x,U+(onMat?.127:.012),z,a,s,pose,...clothes)
 }
 
 // The workroom oven remains in place when the central bay is cleared for bedding.
-const ovenCenter=[-2.285,0,.302],potCenter=[-.432,0,.46]
+const ovenCenter=[-2.05,0,.6],potCenter=[-.432,0,.46]
 function vessel(rows,col,mat=3){
  loft(rows.map(([y,r])=>[y,r,r]),col,32,0,mat)
 }
@@ -1246,9 +1260,9 @@ figure(-.43,0,1.68,.42,1,()=>{
  rod([0,.19,0],[.205,.536,.092],.046,'79634e',0,.035,10)
 })
 group('baker')
-person(-1.982,.002,1.225,-2.74,.913,'stand','98603d','65766c','eed4a5',false,3)
+person(-1.93,.002,1.56,-2.74,.913,'stand','98603d','65766c','eed4a5',false,3)
 group('attendant')
-person(-.751,.005,1.123,1.502,.936,'kneel','57706b','a67849','ede0c5',false,1)
+person(-.70,.005,.40,1.502,.936,'kneel','57706b','a67849','ede0c5',false,1)
 
 // The pasture at night. Every group stands on the same shelf of ground.
 const [mx,my,mz]=meadow
@@ -1364,13 +1378,14 @@ export function shiftPart(key,t){
  b[i]=doorX+x*c+z*s;b[i+2]=doorZ-x*s+z*c
  b[i+3]=a[i+3]*c+a[i+5]*s;b[i+5]=-a[i+3]*s+a[i+5]*c
  }else if(key==='hatch'){
- const c=cos(t*1.91),s=sin(t*1.91),y=a[i+1]-hingeY,z=a[i+2]-hingeZ
+ // Opened, the cover leans back without reaching the wall behind it.
+ const c=cos(t*1.66),s=sin(t*1.66),y=a[i+1]-hingeY,z=a[i+2]-hingeZ
  b[i+1]=hingeY+c*y+s*z;b[i+2]=hingeZ-s*y+c*z
  b[i+4]=c*a[i+4]+s*a[i+5];b[i+5]=c*a[i+5]-s*a[i+4]
  }else if(key==='gate'){
  b[i+1]=a[i+1]+Math.min(1,Math.sin(t*pi)*2.45)*Math.min(1.14,1.57-fall1)
- let x=a[i]-3.693,z=a[i+2]-2.376
- b[i]=3.693+x*cos(angle)-z*sin(angle);b[i+2]=2.376+x*sin(angle)+z*cos(angle)
+ let x=a[i]-3.693,z=a[i+2]-gateZ+.014
+ b[i]=3.693+x*cos(angle)-z*sin(angle);b[i+2]=gateZ-.014+x*sin(angle)+z*cos(angle)
  b[i+3]=a[i+3]*cos(angle)-a[i+5]*sin(angle);b[i+5]=a[i+3]*sin(angle)+a[i+5]*cos(angle)
  }else if(key==='ovenLid'||key==='potLid'){
  const [dx,height,dz]=movable[key],travel=Math.min(1,t/.68),drop=Math.max(0,(t-.68)/.32)

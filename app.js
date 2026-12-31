@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home13'
-import {compat} from './compat.js?v=home13'
-import {camera,interiorCamera,renderer} from './render.js?v=home13'
+import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home14'
+import {compat} from './compat.js?v=home14'
+import {camera,interiorCamera,renderer} from './render.js?v=home14'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
@@ -23,8 +23,8 @@ for(let el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('after
 if(matchMedia('(pointer:coarse)').matches)$('.hint').innerHTML='<span>Drag to rotate</span> · <span>Pinch to zoom</span> · <span>Tap objects</span>'
 const views={
  plan:[-Math.PI/2,Math.PI/2,0,.42,.04,11.8,11.6],
- inside:[-.51,.317,-.055,1.52,3.72,3.72,4.2],
- oven:[.23,1.006,-2.51,.325,.42,2.24,3.09],
+ inside:[-.41,.25,-.055,1.52,3.72,3.72,4.2],
+ oven:[.23,1.006,-2.275,.325,.72,2.24,3.09],
  hearth:[.19,1.047,-.241,.295,.48,2.29,3.3],
  grinding:[.14,1.112,.04,.163,1.382,2.52,3.29],
  overview:[-.323,.273,-.21,2.32,.25,11.99,14.0],
@@ -34,18 +34,18 @@ const views={
  eating:[-.32,1.107,0,3.12,.26,4.89,5.6],
  sleeping:[-.32,1.054,2.44,3.28,.012,6.93,7.82],
  oil:[.645,.5,.63,3.084,1.05,2.02,2.89],
- roof:[.34,1.225,-3.055,5.56,-.73,3.95,3.85],
+ roof:[.34,1.225,-3.055,5.56,-2.6,3.95,3.85],
  wash:[.49,.807,-3.1,.42,3.64,2.83,3.04],
  cistern:[.18,1.057,cisternCenter[0]+.42,.345,cisternCenter[1],2.99,4.34],
- manger:[1.098,.52,.664,1.01,1.16,3.23,4.04],
+ manger:[1.098,.52,.664,1.01,.36,3.23,4.04],
  crowd:[.036,1.21,0,3.42,-.377,10.82,12.51],
- shepherds:[.972,.949,.184,.845,1.51,6.24,7.05],
+ shepherds:[.972,.949,.184,.845,1.05,6.24,7.05],
  outside:[-.565,.27,-.12,2.42,.35,13.8,14.1],
- center:[-.209,.795,-.05,.58,.91,6.6,7.5],
+ center:[-.209,.795,-.05,.58,.3,6.6,7.5],
  work:[.493,.59,-2.52,.91,1.05,6.52,7.5],
- pen:[-.42,.819,2.43,.75,.79,6.73,7.7],
+ pen:[-.42,.819,2.43,.75,.35,6.73,7.7],
  store:[.15,1.363,0,1,-2.52,6.65,10.55],
- ladder:[.529,.224,-2.59,2.1,2.01,6.54,7.3],
+ ladder:[-.05,.3,-2.2,1.95,-.6,7.1,7.6],
  loom:[.155,.23,0,3.89,-2.44,4.97,5.3],
  entry:[-.252,.286,.055,1.075,2.72,3.97,4.54],
  fields:[-.40,.055,meadow[0]+.9,meadow[1]+2.15,meadow[2]-1.6,6.6,9.2],
@@ -70,8 +70,8 @@ const info={
  manger:['The manger','At 3:52, LeFebvre points to troughs built into the divider between stone pillars. Animals could eat from one side while someone in the middle room reached over the other. Here Mary and Joseph kneel beside the swaddled Jesus.','Luke 2:7','manger',null,'3:52'],
  center:['Middle room','From the entrance you can look straight through to the storeroom. LeFebvre places Mary and Joseph in this passage, between the workroom and the pen. The mat beside the trough shows why Mary would have been able to reach her child without stepping into the pen.','Luke 2:7','manger',null,'4:24'],
  shepherds:['The shepherds','The shepherds hurried to Bethlehem after the angels left them. Here one kneels beside the mat, cradling a lamb. Two stand in the courtyard and two at the back of the middle room, each holding a staff. Luke tells us whom the shepherds found but gives no headcount or mention of a lamb.','Luke 2:16','shepherds'],
- work:['Workroom','Look to the left of the middle passage. The clay oven sits between the cistern and the ladder. Lift its cover to see the flatbread. The oven and the cooking arrangement in the next room illustrate how a household might prepare a meal.',null,null,'ovenLid'],
- pen:['Animal pen','In the video a sheep stands behind a gate of tied branches. LeFebvre distinguishes a household’s few animals from the larger flocks that shepherds tended outside town. Two sheep and two goats here show how animals could feed beside the family’s living space.','Luke 2:7','manger','gate','3:29'],
+ work:['Workroom','Look to the left of the middle passage. The clay oven sits beside the ladder, with the cistern behind it. Lift its cover to see the flatbread. The oven and the cooking arrangement in the next room illustrate how a household might prepare a meal.',null,null,'ovenLid'],
+ pen:['Animal pen','In the video a sheep stands behind a gate of tied branches. The gate is set back from the front wall, so the animals can walk along the open strip to the front door. LeFebvre distinguishes a household’s few animals from the larger flocks that shepherds tended outside town. Two sheep and two goats here show how animals could feed beside the family’s living space.','Luke 2:7','manger','gate','3:29'],
  store:['Storeroom','Look down from above and trace the shape of an E. The three long bays run toward this fourth room, which stretches across their ends. The jars seen through the middle doorway in the video suggest how the family might have kept supplies within reach.','Luke 2:7','space',null,'4:24'],
  ladder:['Ladder','At the left of the cutaway, the lower ladder comes up through a small opening. A second ladder continues toward the roof. LeFebvre uses the first climb to explain how the family’s lodging space could be separate from the activity downstairs.',null,null,null,'4:24'],
  loom:['The loom','Notice the colored cloth on the rear wall and the weights pulling the loose threads taut. In the video the loom stands just behind the eating mat. It gives a sense of how the family shared one room for meals, work, and sleep.',null,null,null,'4:24'],
@@ -84,10 +84,10 @@ const info={
 const esv={glory:'the glory of the Lord shone around them, and they were filled with great fear.',shepherds:'And they went with haste and found Mary and Joseph, and the baby lying in a manger.',space:'because there was no place for them in the inn.',manger:'wrapped him in swaddling cloths and laid him in a manger',guest:'Where is the guest room, where I may eat the Passover with my disciples?'}
 const washPin=(offset=-.052)=>['Foot washing','wash',[-3.38,.51,3.71],-1,offset]
 let labels={
- overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,1.52],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],washPin()],
- lower:[['Shepherds','shepherds',[-1.11,1.33,3.62],-1,.099],['Storeroom','store',[-.21,.58,-2.83],1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.015],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,1.49],1,.005],['Middle room','center',[.02,.14,1.86],1,.062],['Cistern','cistern',[cisternCenter[0],.52,cisternCenter[1]],-1,-.048],washPin(.013)],
- upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,1.6],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
- outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Roof hatch','roof',[-4,6.55,-.6],-1,-.061],washPin(.06)]
+ overview:[['Upper guest room','guest',[-1.49,3.73,1.18],-1,-.075],['Manger','manger',[1.26,.716,.72],1,-.085],['Middle room','center',[.19,.15,2.08],-1,.069],washPin()],
+ lower:[['Shepherds','shepherds',[-1.11,1.33,3.62],-1,.099],['Storeroom','store',[-.21,.58,-2.83],1,-.054],['Workroom','work',[-2.29,.61,.39],-1,.015],['Animal pen','pen',[2.83,.32,.19],1,-.074],['Manger','manger',[1.299,.696,.69],1,.005],['Middle room','center',[.02,.14,1.3],1,.062],['Cistern','cistern',[cisternCenter[0],.52,cisternCenter[1]],-1,-.048],washPin(.013)],
+ upper:[['14 upstairs','crowd',[-1.88,3.98,-.883],-1,-.135],['Eating area','eating',[-.28,3.084,.35],-1,-.081],['Sleeping area','sleeping',[2.42,3,1.18],1,-.018],['Ladder','ladder',[-3.12,3.21,.06],-1,.103],['Loom','loom',[0,4.265,-2.91],1,-.032],['Oil lamp','oil',[.715,3.065,1.084],1,.128]],
+ outside:[['Front door','entry',[.52,1.32,2.71],-1,-.084],['Roof hatch','roof',[-4,6.55,-2.5],-1,-.061],washPin(.06)]
 }
 for(let list of Object.values(labels))for(let pin of list)pin[2][1]=level(pin[2][1])
 const actions={ovenLid:['Open oven','Close oven'],potLid:['Lift pot lid','Cover the stew'],door:['Open front door','Close front door'],hatch:['Open roof hatch','Close roof hatch'],lid:['Uncover cistern','Replace stone cover'],gate:['Open pen gate','Close pen gate'],dome:['Reveal bread','Cover bread']}
@@ -434,9 +434,9 @@ function redraw(){
 }
 function zoom(r){
  if(mode==='inside'){
-  const z=Math.max(1.99,Math.min(3.95,v[4]+Math.log(r)*1.64))
-  const look=Math.atan2(-1.345,z-1.445)
-  v[0]+=look-Math.atan2(-1.345,v[4]-1.445)
+  const z=Math.max(1.35,Math.min(3.95,v[4]+Math.log(r)*1.64))
+  const look=Math.atan2(-1.345,z-.65)
+  v[0]+=look-Math.atan2(-1.345,v[4]-.65)
   v[1]=Math.max(-.65,Math.min(1.25,v[1]+(v[4]-z)*.137))
   v[4]=z;redraw();return
  }
