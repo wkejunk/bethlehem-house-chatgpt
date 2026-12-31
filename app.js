@@ -1,6 +1,6 @@
-import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home15'
-import {compat} from './compat.js?v=home15'
-import {camera,interiorCamera,renderer} from './render.js?v=home15'
+import {lamps,slices,shiftPart,cisternCenter,graze,stride,openField,meadow,level} from './model.js?v=home16'
+import {compat} from './compat.js?v=home16'
+import {camera,interiorCamera,renderer} from './render.js?v=home16'
 const $=q=>document.querySelector(q),canvas=$('canvas'),notes=$('#detail'),pins=$('#pins')
 const icons={
 layers:'<path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
@@ -396,8 +396,12 @@ function draw(moving=false){
 function resize(){
  w=innerWidth;h=innerHeight
  let dpr=Math.min(devicePixelRatio,2,2600/Math.max(w,h));canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
- draw()
+ // Show a quick, softer picture at once, then sharpen it.
+ if(sharp){draw();return}
+ sharp=true;lastFrame=performance.now()+120
+ draw(true);delay=setTimeout(()=>draw(),130)
 }
+let sharp=false
 function change(key){
  const wasInside=mode==='inside'
  cancelAnimationFrame(anim);clearTimeout(delay)
