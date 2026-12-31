@@ -1,5 +1,5 @@
-import {skyShader,haze} from './sky.js?v=home13'
-import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits,U,drop} from './model.js?v=home13'
+import {skyShader,haze} from './sky.js?v=home15'
+import {slices,lamps,movable,dot,add,mul,sub,meadow,angelAt,embers,spirits,U,drop} from './model.js?v=home15'
 function basis(az,el){
  const a=Math.sin(az),b=Math.cos(az),c=Math.sin(el),d=Math.cos(el)
  return {right:[b,0,-a],up:[-a*c,d,-b*c],front:[a*d,c,b*d]}
@@ -141,7 +141,7 @@ float soot(vec3 q){
   s+=.50*exp(-dot(d.xz,d.xz)*1.7)*smoothstep(.08,.75,d.y);
  }
  if(q.y<FLOOR-.08){
-  vec2 wallward=(q.xz-vec2(-3.78,.32))/vec2(.55,.62);
+  vec2 wallward=(q.xz-vec2(-3.78,.6))/vec2(.55,.62);
   s+=.72*exp(-dot(wallward,wallward))*smoothstep(.35,1.15,q.y)*(1.-.35*smoothstep(FLOOR-1.14,FLOOR-.14,q.y));
   vec2 above=q.xz-vec2(-.43,.46);
   s+=.6*exp(-dot(above,above)*.8)*smoothstep(FLOOR-1.14,FLOOR-.34,q.y);
@@ -280,7 +280,7 @@ void main(){
  }
  // Lamplight thrown back by the stone brings out the faces bent over the manger.
  // It fades with distance and stays indoors, so it leaves no edge on the front wall.
- float glow=field||p.y>FLOOR-.24?0.:(1.-smoothstep(.9,1.6,length(p-vec3(1.,.9,1.4))))*(1.-smoothstep(2.15,2.45,p.z));
+ float glow=field||p.y>FLOOR-.24?0.:(1.-smoothstep(.9,1.6,length(p-vec3(1.,.9,.6))))*(1.-smoothstep(2.15,2.45,p.z));
  if(glow>0.){
   vec3 d=vec3(1.75,1.35,2.05)-p;
   bounce+=glow*vec3(1.5,.92,.46)*(flames[0].w+flames[1].w)*.105*(.25+max(0.,dot(norm,normalize(d))))/(.35+dot(d,d));
